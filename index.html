@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.12 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.13 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1074,7 +1074,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 
 
 /* ★ v3.12 : grande flamme au moment du « touché » (≈ 1,9 case au pic) */
-.flamme-fx{position:absolute; width:40%; height:40%; z-index:11; pointer-events:none;
+.flamme-fx{position:absolute; width:28%; height:28%; z-index:11; pointer-events:none;
   filter:drop-shadow(0 0 8px rgba(255,120,60,.8))}
 .flamme-fx .fire{width:100%; height:100%}
 
@@ -1230,7 +1230,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.12</p>
+    <p class="version" id="upd-version">v3.13</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1802,7 +1802,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.12';
+const GAME_VERSION = '3.13';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -2288,7 +2288,7 @@ function bonusSpotFx(x, y, type) {
 }
 /* Côté ATTAQUANT (réseau) : applique les bonus trouvés depuis le rapport du
    défenseur — récompense immédiate + marque permanente sur le radar. */
-function applyBonusReport(list) {
+function applyBonusReport(list, retard) {  /* ★ v3.13 : retard optionnel */
   const p = currentPlayerIdx();
   (list || []).forEach((c, i) => {
     const idx = xy(c.x, c.y);
@@ -2302,7 +2302,7 @@ function applyBonusReport(list) {
       awardBonus(p, c.type, c.x, c.y);
       bonusRevealFx(GRIDS.radar, c.x, c.y, c.type);
       paintBattle();
-    }, 600 + i * 900);
+    }, (retard != null ? retard : 600) + i * 900);
   });
 }
 
@@ -4908,6 +4908,7 @@ function resolveBigMissileImpact(cx, cy) {
   const sunkShipIdxs = [];  /* index FLEET_DEF des navires coulés par le missile */
   const fishKilled = [];  /* ★ v2.57 : bateaux de pêche détruits par la zone */
   const bonusHitsLocal = [];  /* ★ v2.80 : bonus cachés trouvés dans la zone */
+  const flammesStratus = [];  /* ★ v3.13 : cases de navire touchées → flamme */
 
   /* Marque chaque case comme touchée */
   cells.forEach(c => {
@@ -4929,6 +4930,7 @@ function resolveBigMissileImpact(cx, cy) {
         foeBoard.shots[idx] = { hit: true, ship: shipIdx };
         ship.hits++;
         touched75.add(shipIdx);
+        flammesStratus.push({ x: c.x, y: c.y });  /* ★ v3.13 */
         if (ship.hits === ship.len) {
           ship.sunk = true;
           sunkShips++;
@@ -4960,12 +4962,15 @@ function resolveBigMissileImpact(cx, cy) {
   /* ★ v2.80 : bonus cachés trouvés dans la zone — récompense au tireur
      (cascade décalée pour que chaque pop soit lisible ; pB capturé AVANT
      le handoff, sinon la récompense irait au mauvais joueur). */
+  /* ★ v3.13 : flammes sur les cases touchées, PUIS les bonus (après que les flammes ont grossi) */
+  flammesStratus.forEach((c, i) => setTimeout(() => flammeFx(GRIDS.radar.fx, c.x * 10 + 5, c.y * 10 + 5), 250 + i * 80));
+  const retardBonus = flammesStratus.length ? 250 + flammesStratus.length * 80 + 450 : 500;
   const pB = S.localTurn;
   bonusHitsLocal.forEach((b, i) => setTimeout(() => {
     awardBonus(pB, b.type, b.idx % 10, (b.idx / 10) | 0);
     bonusRevealFx(GRIDS.radar, b.idx % 10, (b.idx / 10) | 0, b.type);
     paintBattle();
-  }, 500 + i * 900));
+  }, retardBonus + i * 900));
 
   /* ★ v2.57 : résolution des bateaux de pêche détruits par le Stratus.
      Même pénalité qu'un tir normal : le tireur perd 1 vie PAR bateau détruit. */
@@ -6365,7 +6370,10 @@ function onReport(r) {
       });
     S.stats.fires++; if (r.hit) S.stats.hits++;
     /* ★ v2.80 : bonus découverts par NOTRE Stratus (rapport défenseur) */
-    if (r.bonusHits && r.bonusHits.length) applyBonusReport(r.bonusHits);
+    /* ★ v3.13 : flammes sur les cases touchées, puis les bonus */
+    const flR = (r.hitCells || []).filter(c => c.hit);
+    flR.forEach((c, i) => setTimeout(() => flammeFx(GRIDS.radar.fx, c.x * 10 + 5, c.y * 10 + 5), 250 + i * 80));
+    if (r.bonusHits && r.bonusHits.length) applyBonusReport(r.bonusHits, flR.length ? 250 + flR.length * 80 + 450 : 600);
     showImpactEffect(r.x, r.y, r.hit);
     /* ★ Visuel de l'impact 3×3 identique au mode local (grosse explosion + secousse)
        ★ v2.61 : bateaux de pêche → explosions posées SUR les bateaux ; le
@@ -6668,6 +6676,7 @@ function onFire(m) {
       boom.style.left = px + '%'; boom.style.top = py + '%';
       GRIDS.mine.fx.appendChild(boom);
       stratusFx(GRIDS.mine.fx, GRIDS.mine.ships, px, py);  /* ★ v3.08 : ma flotte tangue */
+      hitCells.filter(c => c.hit).forEach((c, i) => setTimeout(() => flammeFx(GRIDS.mine.fx, c.x * 10 + 5, c.y * 10 + 5), 250 + i * 80));  /* ★ v3.13 */
       [GRIDS.mine.board, GRIDS.mine.wrap].forEach(el => {
         if (!el) return;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
