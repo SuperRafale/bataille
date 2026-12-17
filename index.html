@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.11 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.12 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1073,6 +1073,11 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 @keyframes fumeeMonte{0%{transform:translate(-50%,0) scale(.4); opacity:0}25%{opacity:.8}100%{transform:translate(-30%,-140%) scale(1.5); opacity:0}}
 
 
+/* ★ v3.12 : grande flamme au moment du « touché » (≈ 1,9 case au pic) */
+.flamme-fx{position:absolute; width:40%; height:40%; z-index:11; pointer-events:none;
+  filter:drop-shadow(0 0 8px rgba(255,120,60,.8))}
+.flamme-fx .fire{width:100%; height:100%}
+
 /* ---------- RÉTICULE TACTIQUE ---------- */
 .xh svg{width:118%; height:118%; overflow:visible; animation:none}
 .xh .coins{transform-origin:20px 20px; animation:xhTourne 2.4s linear infinite}
@@ -1225,7 +1230,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.11</p>
+    <p class="version" id="upd-version">v3.12</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1797,7 +1802,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.11';
+const GAME_VERSION = '3.12';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -3133,6 +3138,24 @@ function contenuMarqueur(touche) {
   return touche ? svgFeu() + '<span class="fumee"></span>' : '';  /* à l'eau : marqueur d'origine */
 }
 
+/* ★ v3.12 : GRANDE FLAMME quand un navire est touché — elle jaillit de
+   l'explosion, puis se réduit jusqu'à la taille du marqueur « feu ». */
+function flammeFx(fx, px, py) {
+  if (!fx) return;
+  const f = document.createElement('div');
+  f.className = 'flamme-fx';
+  f.style.left = px + '%'; f.style.top = py + '%';
+  f.innerHTML = svgFeu();
+  fx.appendChild(f);
+  f.animate([
+    { transform: 'translate(-50%,-62%) scale(.3)', opacity: 0 },
+    { transform: 'translate(-50%,-62%) scale(1.15)', opacity: 1, offset: .22 },
+    { transform: 'translate(-50%,-62%) scale(1)', opacity: 1, offset: .6 },
+    { transform: 'translate(-50%,-50%) scale(.22)', opacity: 0 },
+  ], { duration: 1500, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  setTimeout(() => f.remove(), 1550);
+}
+
 /* ---------- Réticule ---------- */
 function svgReticule() {
   return '<svg viewBox="0 0 40 40" fill="none" stroke="#ffb454" stroke-linecap="round">' +
@@ -3395,7 +3418,7 @@ function apresEffets(g, minMs, cb) {
   const t0 = performance.now();
   const fini = () => {
     const ecoule = performance.now() - t0;
-    const actifs = g && g.fx && g.fx.querySelector('.xp, .gerbe, .bfx');
+    const actifs = g && g.fx && g.fx.querySelector('.xp, .gerbe, .bfx, .flamme-fx');
     if (actifs && ecoule < 6000) { setTimeout(fini, 100); return; }
     setTimeout(cb, Math.max(500, minMs - ecoule));
   };
@@ -5166,6 +5189,7 @@ function showImpactEffect(x, y, isHit) {
     boom.appendChild(ring3);
     GRIDS.radar.fx.appendChild(boom);
     explosionFx(GRIDS.radar.fx, px, py, false);  /* ★ v3.08 */
+    setTimeout(() => flammeFx(GRIDS.radar.fx, px, py), 250);  /* ★ v3.12 */
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2;
       const dist = 15 + Math.random() * 10;
@@ -6780,7 +6804,7 @@ function onFire(m) {
       setTimeout(() => {
         [board, wrap, holder].forEach(el => el && el.classList.remove('shake'));
       }, 450);
-      explosionFx(g.fx, m.x * 10 + 5, m.y * 10 + 5, false);  /* ★ v3.08 */ Sound.hit(); vib(r.sunk ? [90, 60, 90, 60, 220] : [60, 40, 80]);
+      explosionFx(g.fx, m.x * 10 + 5, m.y * 10 + 5, false); setTimeout(() => flammeFx(g.fx, m.x * 10 + 5, m.y * 10 + 5), 250);  /* ★ v3.08 / v3.12 */ Sound.hit(); vib(r.sunk ? [90, 60, 90, 60, 220] : [60, 40, 80]);
     }
     else { gerbeFx(g.fx, m.x * 10 + 5, m.y * 10 + 5); Sound.miss(); vib(20); }  /* ★ v3.08 */
     paintBattle();
