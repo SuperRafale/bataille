@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.07 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.11 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1049,6 +1049,123 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 @keyframes adPing{from{transform:scale(.85); opacity:.95}to{transform:scale(1.7); opacity:0}}
 .anti-drone-marker svg{width:92%; height:92%; opacity:1; z-index:1;
   filter:drop-shadow(0 0 5px rgba(255,79,97,1)) drop-shadow(0 0 1.5px #fff)}
+/* ================================================================
+   SUPER RAFALE · EFFETS v3.08 — thème vert conservé
+   Objets & animations redessinés : marqueurs, réticule, missiles,
+   explosions, gerbe d'eau, icônes de bonus.
+   ================================================================ */
+
+/* ---------- MARQUEURS : TOUCHÉ = foyer d'incendie ---------- */
+.mk.hit{background:radial-gradient(circle, rgba(255,140,60,.28) 0%, rgba(255,89,100,.16) 45%, rgba(255,89,100,.06) 70%);
+  box-shadow:inset 0 0 0 1px rgba(255,89,100,.35)}
+.mk.hit.sunk{background:radial-gradient(circle, rgba(60,20,25,.55) 0%, rgba(255,89,100,.2) 60%, rgba(255,89,100,.1) 100%)}
+.mk .fire{width:78%; height:78%; overflow:visible}
+.mk .fire .fl{transform-origin:50% 90%; animation:feuDanse .55s ease-in-out infinite alternate}
+.mk .fire .fl2{animation-duration:.42s; animation-delay:-.2s}
+.mk .fire .braise{animation:braise 1.6s ease-out infinite}
+.mk .fire .braise:nth-of-type(2){animation-delay:-.7s}
+.mk.sunk .fire .fl{opacity:.55; animation-duration:.9s}
+.mk .fumee{position:absolute; left:50%; top:20%; width:34%; height:34%; border-radius:50%;
+  background:radial-gradient(circle, rgba(140,150,155,.45), transparent 70%);
+  animation:fumeeMonte 2.4s ease-out infinite; pointer-events:none}
+@keyframes feuDanse{from{transform:scale(.92,.88) skewX(-4deg)}to{transform:scale(1.05,1.08) skewX(4deg)}}
+@keyframes braise{0%{transform:translate(0,0); opacity:1}100%{transform:translate(2px,-9px); opacity:0}}
+@keyframes fumeeMonte{0%{transform:translate(-50%,0) scale(.4); opacity:0}25%{opacity:.8}100%{transform:translate(-30%,-140%) scale(1.5); opacity:0}}
+
+
+/* ---------- RÉTICULE TACTIQUE ---------- */
+.xh svg{width:118%; height:118%; overflow:visible; animation:none}
+.xh .coins{transform-origin:20px 20px; animation:xhTourne 2.4s linear infinite}
+.xh .anneau{transform-origin:20px 20px; animation:xhRespire .7s ease-in-out infinite alternate}
+@keyframes xhTourne{to{transform:rotate(90deg)}}
+@keyframes xhRespire{from{transform:scale(.86); opacity:.7}to{transform:scale(1); opacity:1}}
+
+/* ---------- MISSILES ---------- */
+.stealth-missile{width:3.4%; height:auto; filter:drop-shadow(0 0 5px rgba(108,245,184,.8))}
+.big-missile{width:5.6%; filter:drop-shadow(0 0 9px rgba(255,89,100,.9))}
+.stealth-missile svg, .big-missile svg{overflow:visible}
+.msl-flamme{transform-origin:50% 0; animation:mslFlamme .08s linear infinite alternate}
+@keyframes mslFlamme{from{transform:scaleY(.8); opacity:.85}to{transform:scaleY(1.2); opacity:1}}
+.missile-trail{width:.9%; background:linear-gradient(to bottom, rgba(200,230,215,0), rgba(200,230,215,.35) 60%, rgba(255,220,150,.9));
+  border-radius:4px; filter:blur(.4px)}
+.big-missile-trail{width:1.6%; background:linear-gradient(to bottom, rgba(200,200,200,0), rgba(220,200,190,.45) 55%, rgba(255,190,120,.95));
+  border-radius:6px; filter:blur(.6px)}
+.msl-fumee{position:absolute; width:3%; height:3%; border-radius:50%; pointer-events:none; z-index:6;
+  background:radial-gradient(circle, rgba(190,205,200,.55), transparent 70%); transform:translate(-50%,-50%)}
+
+/* ---------- EXPLOSION (touché) ---------- */
+.xp{position:absolute; width:10%; height:10%; transform:translate(-50%,-50%); z-index:7; pointer-events:none}
+.xp > *{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none}
+.xp-flash{width:280%; height:280%; background:radial-gradient(circle, #fff 0%, rgba(255,255,230,.8) 25%, transparent 65%);
+  animation:xpFlash .18s ease-out forwards}
+.xp-boule{will-change:transform, opacity, filter;
+  background:radial-gradient(circle at 46% 44%, #fff0c0 0%, #ffb454 11%, #ff6a3d 27%, #ee3b36 46%, #b8202a 62%, rgba(110,14,20,.92) 72%, rgba(80,10,14,.4) 78%, transparent 82%)}
+.xp-coeur{width:110%; height:110%; background:radial-gradient(circle, #fff 0%, #fff2c4 35%, rgba(255,211,107,.6) 60%, transparent 72%);
+  animation:xpCoeur .32s ease-out forwards}
+.xp-onde{width:150%; height:150%; border:2px solid rgba(255,240,200,.9); box-shadow:0 0 6px rgba(255,180,84,.6);
+  animation:xpOnde .6s ease-out forwards}
+.xp-etincelle{width:.60%; height:36%; border-radius:2px; transform-origin:50% 100%;
+  background:linear-gradient(to top, rgba(255,180,84,0), #ffe08a 60%, #fff); animation:xpEtincelle .55s ease-out forwards}
+.xp-fumee{filter:blur(1.2px); will-change:transform, opacity;
+  background:radial-gradient(circle, rgba(72,58,60,.92) 0%, rgba(56,46,50,.7) 45%, rgba(44,38,42,.25) 62%, transparent 72%)}
+.xp-debris{width:.90%; height:.90%; background:#2b3c4c; border:1px solid #ffb454; border-radius:1px}
+@keyframes xpFlash{from{opacity:1; transform:translate(-50%,-50%) scale(.4)}to{opacity:0; transform:translate(-50%,-50%) scale(1.2)}}
+@keyframes xpCoeur{0%{transform:translate(-50%,-50%) scale(.2); opacity:1}50%{transform:translate(-50%,-50%) scale(1); opacity:1}100%{transform:translate(-50%,-50%) scale(1.2); opacity:0}}
+@keyframes xpOnde{from{transform:translate(-50%,-50%) scale(.3); opacity:1}to{transform:translate(-50%,-50%) scale(2.6); opacity:0}}
+@keyframes xpEtincelle{from{opacity:1}to{opacity:0}}
+
+/* ---------- ONDES D'EAU (à l'eau) : goutte dans l'eau ---------- */
+.gerbe{position:absolute; width:10%; height:10%; transform:translate(-50%,-50%); z-index:6; pointer-events:none}
+.gerbe > *{position:absolute; left:50%; top:50%; pointer-events:none}
+.gerbe-onde{width:100%; height:100%; border-radius:50%; border:2px solid rgba(170,215,255,.9);
+  box-shadow:0 0 6px rgba(93,158,255,.45), inset 0 0 4px rgba(93,158,255,.35);
+  transform:translate(-50%,-50%) scale(.15); opacity:0; animation:ondeGoutte 1.7s cubic-bezier(.15,.6,.35,1) forwards}
+@keyframes ondeGoutte{0%{transform:translate(-50%,-50%) scale(.15); opacity:0}8%{opacity:1}
+  100%{transform:translate(-50%,-50%) scale(4.2); opacity:0}}
+.gerbe-reflet{width:300%; height:300%; border-radius:50%; transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(93,158,255,.22) 0%, rgba(93,158,255,.08) 45%, transparent 70%);
+  animation:refletEau 1.5s ease-out forwards}
+@keyframes refletEau{0%{opacity:0; transform:translate(-50%,-50%) scale(.3)}20%{opacity:1}100%{opacity:0; transform:translate(-50%,-50%) scale(1.1)}}
+.gerbe-goutte{width:9%; height:9%; border-radius:50%; background:#e2f1ff; box-shadow:0 0 3px rgba(150,200,255,.9)}
+.gerbe-ecume{width:60%; height:60%; border-radius:50%; transform:translate(-50%,-50%);
+  background:radial-gradient(circle, #fff 0%, rgba(200,230,255,.6) 40%, transparent 70%);
+  animation:gerbeEcume .5s ease-out forwards}
+@keyframes gerbeEcume{from{transform:translate(-50%,-50%) scale(.2); opacity:1}to{transform:translate(-50%,-50%) scale(1.1); opacity:0}}
+
+/* onde du Stratus dans l'eau : plus large, plus lente, se propage sur ~3 cases */
+.gerbe.grosse .gerbe-onde{animation:ondeGoutteGrosse 2.3s cubic-bezier(.15,.6,.35,1) forwards}
+@keyframes ondeGoutteGrosse{0%{transform:translate(-50%,-50%) scale(.3); opacity:0}6%{opacity:1}
+  100%{transform:translate(-50%,-50%) scale(7.5); opacity:0}}
+.gerbe.grosse .gerbe-reflet{width:650%; height:650%; animation-duration:2.4s}
+.gerbe.grosse .gerbe-ecume{width:150%; height:150%}
+.gerbe.grosse .gerbe-goutte{width:12%; height:12%}
+
+/* ---------- MISSILE STRATUS 3×3 ---------- */
+.xp.grosse .xp-flash{width:600%; height:600%}
+.xp.grosse .xp-coeur{width:220%; height:220%}
+.xp.grosse .xp-onde{width:220%; height:220%; border-width:2.5px}
+.xp.grosse .xp-onde.o2{animation-delay:.18s; opacity:0; border-color:rgba(255,89,100,.8)}
+
+/* ---------- ICÔNES DE BONUS (badge hexagonal) ---------- */
+.bico{width:92%; height:92%; display:block; overflow:visible; flex:none}
+/* bonus sur la grille : l'icône déborde de sa case (lisible d'un coup d'œil) */
+.bmark .bico{width:100%; height:100%}
+.bmark{z-index:6}
+/* bonus encaissé / repéré : très gros, au-dessus des cases voisines */
+.bfx .bico, .fx .bmark.spotted .bico{width:140%; height:140%}
+/* pop plus sobre (avant : ×1,7 au pic) */
+.bfx{animation-name:bfxPopV308}
+@keyframes bfxPopV308{0%{transform:scale(.3); opacity:0}18%{transform:scale(1.18); opacity:1}70%{transform:scale(1); opacity:1}100%{transform:scale(1); opacity:0}}
+.bmark.rv{animation-name:bmarkInV308}
+@keyframes bmarkInV308{0%{transform:scale(.3); opacity:0}55%{transform:scale(1.15); opacity:1}100%{transform:scale(1); opacity:.95}}
+.fx .bmark.spotted{animation-name:bmarkSpotV308}
+@keyframes bmarkSpotV308{0%{transform:scale(.3); opacity:0}60%{transform:scale(1.1); opacity:1}100%{transform:scale(1); opacity:1}}
+.bfx{z-index:12}
+.bfx .bico .hex, .fx .bmark.spotted .bico .hex{animation:bicoHalo .5s ease-in-out infinite alternate}
+@keyframes bicoHalo{from{stroke-opacity:.6}to{stroke-opacity:1}}
+
+/* Anciennes explosions remplacées par explosionFx / gerbeFx (★ v3.08) */
+.boom, .boom-particle, .big-boom, .big-boom-particle, .splash{display:none !important}
 </style>
 </head>
 <body>
@@ -1108,7 +1225,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.07</p>
+    <p class="version" id="upd-version">v3.11</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1680,7 +1797,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.07';
+const GAME_VERSION = '3.11';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -2092,7 +2209,7 @@ function paintBonusMarks(g, board, onlyFound) {
     el.style.left = (b.idx % 10) * 10 + '%';
     el.style.top = ((b.idx / 10) | 0) * 10 + '%';
     /* ★ v2.95 : drone/super en SVG (A2), emoji sinon */
-    if (d && d.ic) el.innerHTML = droneIconSVG(d.ic, 'dic'); else el.textContent = d ? d.icon : '🎁';
+    el.innerHTML = d ? svgIconeBonus(d.type) : '🎁';  /* ★ v3.08 : badge hexagonal */
     g.markers.appendChild(el);
   });
 }
@@ -2124,7 +2241,7 @@ function revealBonusesOneByOne(g, board, done) {
     el.className = 'bmark spotted rv';
     el.style.left = (b.idx % 10) * 10 + '%';
     el.style.top = ((b.idx / 10) | 0) * 10 + '%';
-    if (d && d.ic) el.innerHTML = droneIconSVG(d.ic, 'dic'); else el.textContent = d ? d.icon : '🎁';
+    el.innerHTML = d ? svgIconeBonus(d.type) : '🎁';  /* ★ v3.08 : badge hexagonal */
     g.markers.appendChild(el);
     Sound.tap(); vib([25, 40, 25]);
     i++;
@@ -2141,7 +2258,7 @@ function bonusRevealFx(g, x, y, type) {
   el.style.left = x * 10 + '%';
   el.style.top = y * 10 + '%';
   /* ★ v2.95 : drone/super en SVG (A2), emoji sinon */
-  if (d && d.ic) el.innerHTML = droneIconSVG(d.ic, 'dic'); else el.textContent = d ? d.icon : '🎁';
+  el.innerHTML = d ? svgIconeBonus(d.type) : '🎁';  /* ★ v3.08 : badge hexagonal */
   g.fx.appendChild(el);
   setTimeout(() => el.remove(), 1700);
 }
@@ -2160,7 +2277,7 @@ function bonusSpotFx(x, y, type) {
   el.style.left = x * 10 + '%';
   el.style.top = y * 10 + '%';
   /* ★ v2.95 : drone/super en SVG (A2), emoji sinon */
-  if (d && d.ic) el.innerHTML = droneIconSVG(d.ic, 'dic'); else el.textContent = d ? d.icon : '🎁';
+  el.innerHTML = d ? svgIconeBonus(d.type) : '🎁';  /* ★ v3.08 : badge hexagonal */
   g.fx.appendChild(el);
   setTimeout(() => el.remove(), 1600);
 }
@@ -2949,7 +3066,7 @@ function paintMarkers(g, board, shipsRef) {
     m.className = 'mk ' + (sh.hit ? 'hit' : 'miss');
     if (sh.hit && shipsRef && shipsRef[sh.ship] && shipsRef[sh.ship].sunk) m.classList.add('sunk');
     m.style.left = x * 10 + '%'; m.style.top = y * 10 + '%';
-    m.innerHTML = sh.hit ? '<svg viewBox="0 0 24 24"><path d="M6 6 18 18 M18 6 6 18" stroke="#ff5964" stroke-width="3" stroke-linecap="round"/></svg>' : '';
+    m.innerHTML = sh.hit ? contenuMarqueur(true) : '';  /* ★ v3.08 : foyer d'incendie */
     g.markers.appendChild(m);
   });
 }
@@ -2987,6 +3104,303 @@ function paintBattle() {
   paintMyAntiDroneMarkers();
 }
 
+/* ================================================================
+   SUPER RAFALE · EFFETS v3.08 — générateurs SVG + FX
+   Les noms suivent la convention française du projet.
+   ================================================================ */
+
+/* ---------- Marqueurs ---------- */
+function svgFeu() {
+  return '<svg class="fire" viewBox="0 0 24 24">' +
+    '<ellipse cx="12" cy="19" rx="7" ry="2.6" fill="rgba(20,10,10,.55)"/>' +
+    '<path class="fl" d="M12 3.5C14.2 7 18 9.2 17.3 14.2 16.8 17.9 14.6 20 12 20 9 20 6.8 17.8 6.9 14.9 7 12 9 11 10.1 8.2 11 10.3 12.3 10.4 12 3.5Z" fill="#ff5964"/>' +
+    '<path class="fl fl2" d="M12 8.5C13.4 10.8 15.4 12.4 15 15.3 14.7 17.6 13.4 18.8 12 18.8 10.3 18.8 9 17.5 9.1 15.8 9.2 14.1 10.4 13.4 11 11.6 11.6 12.8 12.3 12.6 12 8.5Z" fill="#ffb454"/>' +
+    '<ellipse class="fl fl2" cx="12" cy="16.6" rx="1.7" ry="2.2" fill="#fff2c4"/>' +
+    '<circle class="braise" cx="15.5" cy="9" r=".9" fill="#ffd36b"/>' +
+    '<circle class="braise" cx="8.5" cy="10.5" r=".7" fill="#ffb454"/>' +
+    '</svg>';
+}
+function svgEau() {
+  return '<svg class="eau" viewBox="0 0 24 24" fill="none">' +
+    '<ellipse cx="12" cy="13" rx="9" ry="5.4" stroke="rgba(150,200,255,.35)" stroke-width="1"/>' +
+    '<ellipse cx="12" cy="13" rx="5.6" ry="3.3" stroke="rgba(170,215,255,.6)" stroke-width="1.2"/>' +
+    '<circle cx="12" cy="12.4" r="1.4" fill="rgba(200,230,255,.8)"/>' +
+    '<circle cx="7.6" cy="8.6" r=".7" fill="rgba(200,230,255,.6)"/><circle cx="16.8" cy="9.2" r=".6" fill="rgba(200,230,255,.55)"/>' +
+    '</svg>';
+}
+/* Contenu d'un marqueur de tir (remplace la croix rouge) */
+function contenuMarqueur(touche) {
+  return touche ? svgFeu() + '<span class="fumee"></span>' : '';  /* à l'eau : marqueur d'origine */
+}
+
+/* ---------- Réticule ---------- */
+function svgReticule() {
+  return '<svg viewBox="0 0 40 40" fill="none" stroke="#ffb454" stroke-linecap="round">' +
+    '<g class="coins" stroke-width="2.2">' +
+      '<path d="M5 13V5h8M27 5h8v8M35 27v8h-8M13 35H5v-8"/>' +
+    '</g>' +
+    '<g class="anneau"><circle cx="20" cy="20" r="9" stroke-width="1.2" stroke-dasharray="3 2.4"/></g>' +
+    '<path d="M20 9v5M20 26v5M9 20h5M26 20h5" stroke-width="1.4"/>' +
+    '<path d="M20 17.6 22.4 20 20 22.4 17.6 20Z" fill="#ffb454" stroke="none"/>' +
+    '</svg>';
+}
+
+/* ---------- Missiles (nez vers le bas : ils tombent) ---------- */
+function svgMissile(stratus) {
+  const bande = stratus ? '#ff5964' : '#6cf5b8';
+  const corps = stratus ? '#dfe7ec' : '#c9dde6';
+  return '<svg viewBox="0 0 20 52" xmlns="http://www.w3.org/2000/svg">' +
+    /* flamme du moteur (en haut, le missile descend) */
+    '<path class="msl-flamme" d="M6.6 8 Q10 -6 13.4 8 Z" fill="#ffd36b"/>' +
+    '<path class="msl-flamme" d="M8.2 8 Q10 -1 11.8 8 Z" fill="#fff6d0"/>' +
+    /* ailerons arrière */
+    '<path d="M6.5 9 L1 16 L1 19 L6.5 16 Z M13.5 9 L19 16 L19 19 L13.5 16 Z" fill="#7d96a8" stroke="#2b3c4c" stroke-width=".6"/>' +
+    /* corps */
+    '<rect x="6.5" y="8" width="7" height="32" rx="1.6" fill="' + corps + '" stroke="#2b3c4c" stroke-width=".7"/>' +
+    '<rect x="6.5" y="19" width="7" height="3" fill="' + bande + '"/>' +
+    '<rect x="8" y="10" width="1.4" height="28" fill="#fff" opacity=".45"/>' +
+    /* ailettes avant */
+    '<path d="M6.5 30 L3.5 34 L6.5 35 Z M13.5 30 L16.5 34 L13.5 35 Z" fill="#7d96a8"/>' +
+    /* ogive */
+    '<path d="M6.5 40 Q6.5 47 10 52 Q13.5 47 13.5 40 Z" fill="' + (stratus ? '#ff5964' : '#9fb6c6') + '" stroke="#2b3c4c" stroke-width=".7"/>' +
+    '</svg>';
+}
+/* Petites bouffées de fumée laissées par le missile pendant sa chute */
+function fumeeMissile(fx, xPct, yDepart, yArrivee, duree, gros) {
+  const n = gros ? 7 : 5;
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const t = (i + 1) / (n + 1);
+      const f = document.createElement('div');
+      f.className = 'msl-fumee';
+      f.style.left = (xPct + (Math.random() - .5) * 1.2) + '%';
+      f.style.top = (yDepart + (yArrivee - yDepart) * t) + '%';
+      if (gros) { f.style.width = f.style.height = '4.4%'; }
+      fx.appendChild(f);
+      f.animate([{ opacity: .9, transform: 'translate(-50%,-50%) scale(.5)' },
+                 { opacity: 0, transform: 'translate(-50%,-50%) scale(1.8)' }],
+                { duration: 900, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => f.remove(), 950);
+    }, duree * (i + 1) / (n + 1));
+  }
+}
+
+/* ---------- Explosion (touché / Stratus) ---------- */
+function explosionFx(fx, px, py, grosse) {
+  const xp = document.createElement('div');
+  xp.className = 'xp' + (grosse ? ' grosse' : '');
+  xp.style.left = px + '%'; xp.style.top = py + '%';
+  const add = (cls, styles) => { const e = document.createElement('div'); e.className = cls; if (styles) Object.assign(e.style, styles); xp.appendChild(e); return e; };
+  add('xp-flash');
+  /* ★ boules de feu qui jaillissent, se fragmentent, s'assombrissent */
+  const nbFeu = grosse ? 14 : 8;
+  const R = grosse ? 130 : 60;            /* rayon d'éjection (en % d'une case) */
+  const blobs = [];
+  for (let i = 0; i < nbFeu; i++) {
+    const a = (i / nbFeu) * Math.PI * 2 + Math.random() * .7;
+    const r = R * (.35 + Math.random() * .65);
+    const taille = (grosse ? 190 : 115) * (.7 + Math.random() * .6);
+    const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+    blobs.push({ dx, dy, taille });
+    const f = add('xp-boule', { width: taille + '%', height: taille + '%' });
+    const k = 100 / taille;               /* conversion % de case → % de la boule */
+    const duree = (grosse ? 1150 : 850) + Math.random() * (grosse ? 500 : 300);
+    f.animate([
+      { transform: 'translate(-50%,-50%) scale(.15)', opacity: 1, filter: 'brightness(1.35) saturate(1.2)' },
+      { transform: `translate(calc(-50% + ${dx * k * .7}%), calc(-50% + ${dy * k * .7}%)) scale(1)`, opacity: 1, filter: 'brightness(1.05) saturate(1.25)', offset: .22 },
+      { transform: `translate(calc(-50% + ${dx * k}%), calc(-50% + ${dy * k}%)) scale(.85)`, opacity: .95, filter: 'brightness(.72) saturate(1.3)', offset: .6 },
+      { transform: `translate(calc(-50% + ${dx * k * 1.15}%), calc(-50% + ${dy * k * 1.15}%)) scale(.35)`, opacity: 0, filter: 'brightness(.4) saturate(.8)' },
+    ], { duration: duree, easing: 'cubic-bezier(.15,.75,.35,1)', fill: 'forwards' });
+  }
+  /* ★ fumée qui prend le relais — VUE DE DESSUS : elle s'étale autour du
+     point d'impact (aucune montée), s'élargit et se dissipe sur place */
+  const nbFumee = grosse ? 10 : 6;
+  for (let i = 0; i < nbFumee; i++) {
+    const bl = blobs[i % blobs.length];
+    const taille = (grosse ? 190 : 110) * (.8 + Math.random() * .5);
+    const f = add('xp-fumee', { width: taille + '%', height: taille + '%' });
+    const k = 100 / taille;
+    const etal = 1.5 + Math.random() * .6;          /* dérive radiale lente */
+    const retard = (grosse ? 260 : 180) + Math.random() * 220;
+    const duree = (grosse ? 2300 : 1600) + Math.random() * 600;
+    f.animate([
+      { transform: `translate(calc(-50% + ${bl.dx * k}%), calc(-50% + ${bl.dy * k}%)) scale(.5)`, opacity: 0 },
+      { transform: `translate(calc(-50% + ${bl.dx * k * 1.15}%), calc(-50% + ${bl.dy * k * 1.15}%)) scale(1)`, opacity: .9, offset: .18 },
+      { transform: `translate(calc(-50% + ${bl.dx * k * etal}%), calc(-50% + ${bl.dy * k * etal}%)) scale(2.1)`, opacity: 0 },
+    ], { duration: duree, delay: retard, easing: 'cubic-bezier(.2,.5,.4,1)', fill: 'both' });
+  }
+  add('xp-coeur');
+  add('xp-onde');
+  if (grosse) add('xp-onde o2');
+  /* étincelles en étoile */
+  const nbEt = grosse ? 16 : 10;
+  for (let i = 0; i < nbEt; i++) {
+    const ang = (i / nbEt) * 360 + Math.random() * 14;
+    const long = (grosse ? 260 : 150) * (.7 + Math.random() * .5) * 2.8;
+    const e = add('xp-etincelle');
+    e.animate([{ transform: `translate(-50%,-100%) rotate(${ang}deg) translateY(0) scaleY(.4)`, opacity: 1 },
+               { transform: `translate(-50%,-100%) rotate(${ang}deg) translateY(-${long}%) scaleY(1)`, opacity: 0 }],
+              { duration: 520 + Math.random() * 160, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+  }
+  /* débris projetés tout autour (vue de dessus : pas de chute), freinés */
+  const nbDeb = grosse ? 9 : 5;
+  for (let i = 0; i < nbDeb; i++) {
+    const a = Math.random() * Math.PI * 2, v = (grosse ? 220 : 130) * (.5 + Math.random() * .5) * 11;
+    const d = add('xp-debris');
+    const dx = Math.cos(a) * v, dy = Math.sin(a) * v;
+    d.animate([{ transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
+               { transform: `translate(calc(-50% + ${dx * .8}%), calc(-50% + ${dy * .8}%)) rotate(260deg)`, opacity: 1, offset: .5 },
+               { transform: `translate(calc(-50% + ${dx}%), calc(-50% + ${dy}%)) rotate(380deg)`, opacity: 0 }],
+              { duration: 900, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+  }
+  fx.appendChild(xp);
+  setTimeout(() => xp.remove(), grosse ? 3400 : 2500);
+}
+
+/* ---------- Ondes d'eau (à l'eau) : goutte dans l'eau ----------
+   Ondes concentriques qui se propagent sur les cases voisines, petite
+   couronne d'impact au centre. */
+function gerbeFx(fx, px, py, grosse) {
+  const g = document.createElement('div');
+  g.className = 'gerbe' + (grosse ? ' grosse' : '');
+  g.style.left = px + '%'; g.style.top = py + '%';
+  const add = cls => { const e = document.createElement('div'); e.className = cls; g.appendChild(e); return e; };
+  add('gerbe-reflet');
+  const nbOndes = grosse ? 6 : 4;
+  for (let i = 0; i < nbOndes; i++) {
+    const o = add('gerbe-onde');
+    o.style.animationDelay = (i * (grosse ? 210 : 170)) + 'ms';
+    o.style.borderWidth = Math.max(.8, (grosse ? 3.2 : 2.4) - i * .45) + 'px';
+  }
+  add('gerbe-ecume');
+  /* couronne : gouttelettes qui jaillissent autour du point d'impact */
+  const nbG = grosse ? 16 : 8;
+  for (let i = 0; i < nbG; i++) {
+    const d = add('gerbe-goutte');
+    const a = (i / nbG) * Math.PI * 2 + Math.random() * .3, r = (grosse ? 600 : 260) + Math.random() * (grosse ? 300 : 120);
+    d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+               { transform: `translate(calc(-50% + ${Math.cos(a) * r}%), calc(-50% + ${Math.sin(a) * r}%)) scale(.4)`, opacity: 0 }],
+              { duration: (grosse ? 650 : 420) + Math.random() * 150, easing: 'ease-out', fill: 'forwards' });
+  }
+  fx.appendChild(g);
+  setTimeout(() => g.remove(), grosse ? 3000 : 2300);
+}
+/* ★ Stratus : explosion PUIS onde dans l'eau juste après (+ tangage des
+   navires visibles proches). `couche` = couche des navires visibles. */
+const STRATUS_DELAI_ONDE = 280;   /* ms entre l'explosion et le départ de l'onde */
+function stratusFx(fx, couche, px, py) {
+  explosionFx(fx, px, py, true);
+  setTimeout(() => { gerbeFx(fx, px, py, true); tanguerNavires(couche, px, py); }, STRATUS_DELAI_ONDE);
+}
+/* Vitesse de l'onde du Stratus : rayon atteint (en % de grille) par ms */
+const ONDE_PORTEE = 30;        /* l'onde secoue les navires jusqu'à 3 cases */
+const ONDE_VITESSE = 30 / 900; /* elle atteint 3 cases en ~0,9 s */
+/* Fait tanguer les navires VISIBLES de la couche `couche` touchés par l'onde
+   partie de (px, py) — en % de la grille. Plus le navire est proche, plus il
+   tangue fort et tôt. Les navires cachés (radar) ne sont jamais animés. */
+function tanguerNavires(couche, px, py) {
+  if (!couche) return;
+  couche.querySelectorAll('.ship').forEach(el => {
+    const l = parseFloat(el.style.left), t = parseFloat(el.style.top);
+    const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
+    /* distance du point d'impact au bord le plus proche du navire */
+    const nx = Math.max(l, Math.min(px, l + w)), ny = Math.max(t, Math.min(py, t + h));
+    const dist = Math.hypot(px - nx, py - ny);
+    if (dist > ONDE_PORTEE) return;
+    const force = 1 - dist / ONDE_PORTEE * .75;          /* 1 → 0,25 */
+    const vert = h > w;
+    const ang = 5 * force;                              /* degrés */
+    const dep = 6 * force;                              /* % du navire, poussé loin de l'impact */
+    const ox = (l + w / 2) - px, oy = (t + h / 2) - py, n = Math.hypot(ox, oy) || 1;
+    const sx = ox / n * dep * (vert ? 10 : 10 / (w / 10)), sy = oy / n * dep * (vert ? 10 / (h / 10) : 10);
+    const cible = el.querySelector('svg') || el;
+    cible.style.transformOrigin = '50% 50%';
+    cible.animate([
+      { transform: 'none' },
+      { transform: `translate(${sx}%, ${sy}%) rotate(${ang}deg)`, offset: .14 },
+      { transform: `translate(${-sx * .5}%, ${-sy * .5}%) rotate(${-ang * .8}deg)`, offset: .34 },
+      { transform: `translate(${sx * .3}%, ${sy * .3}%) rotate(${ang * .55}deg)`, offset: .54 },
+      { transform: `translate(${-sx * .15}%, ${-sy * .15}%) rotate(${-ang * .3}deg)`, offset: .74 },
+      { transform: `rotate(${ang * .12}deg)`, offset: .88 },
+      { transform: 'none' },
+    ], { duration: 1500 + 600 * force, delay: dist / ONDE_VITESSE, easing: 'ease-in-out' });
+  });
+}
+
+/* ---------- Icônes de bonus (badge hexagonal) ---------- */
+const BICO_COUL = { missile: '#ff5964', drone: '#ffb454', superdrone: '#ff7a4d', points: '#6cf5b8' };
+function svgHex(c) {
+  /* ★ v3.11 : badge ROND (au lieu de l'hexagone) — classe .hex gardée pour le halo animé */
+  return '<circle class="hex" cx="16" cy="16" r="14" fill="rgba(4,20,31,.82)" stroke="' + c + '" stroke-width="1.6"/>';
+}
+function svgIconeBonus(type) {
+  const c = BICO_COUL[type] || '#6cf5b8';
+  let ic = '';
+  if (type === 'missile') {
+    ic = '<g transform="rotate(45 16 16)">' +
+      '<rect x="14" y="8" width="4" height="13" rx="1" fill="#dfe7ec"/>' +
+      '<path d="M14 8Q14 4.5 16 3.2 18 4.5 18 8Z" fill="' + c + '"/>' +
+      '<rect x="14" y="12" width="4" height="1.6" fill="' + c + '"/>' +
+      '<path d="M14 17 11.2 21.6 14 21Z M18 17 20.8 21.6 18 21Z" fill="#9fb6c6"/>' +
+      '<path d="M14.6 21.2Q16 26.5 17.4 21.2Z" fill="#ffd36b"/>' +
+      '</g>';
+  } else if (type === 'drone' || type === 'superdrone') {
+    /* ★ dessin d'ORIGINE du drone / super drone (symboles #ic-drone / #ic-super
+       déjà présents dans la page), posé dans le badge */
+    ic = '<svg x="3" y="3" width="26" height="26" viewBox="0 0 160 160" overflow="visible"><use href="#' +
+      (type === 'superdrone' ? 'ic-super' : 'ic-drone') + '"/></svg>';
+  } else {
+    /* points : gemme à facettes */
+    ic = '<path d="M10 12.5 13 8.5h6l3 4-6 11Z" fill="rgba(108,245,184,.2)" stroke="' + c + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M10 12.5h12M13 8.5l3 4 3-4M16 12.5v11" stroke="' + c + '" stroke-width=".9" opacity=".8"/>' +
+      '<path d="M13.6 9.6 14.8 11.4" stroke="#fff" stroke-width=".9" opacity=".8"/>';
+  }
+  /* ★ le dessin intérieur DÉBORDE du badge (×1,5) pour rester lisible */
+  return '<svg class="bico" viewBox="0 0 32 32" style="filter:drop-shadow(0 0 3px ' + c + ')">' + svgHex(c) +
+    '<g transform="translate(16 16) scale(1.5) translate(-16 -16)" style="filter:drop-shadow(0 0 1.5px #000)">' + ic + '</g></svg>';
+}
+
+/* ★ v3.08 : traînée de fumée qui suit un missile pendant sa chute (lit la
+   position réelle de l'élément ; s'arrête quand le missile est retiré). */
+function fumeeSuitMissile(missile, gros) {
+  let n = 0;
+  const tick = () => {
+    const fx = missile.parentNode;
+    if (!fx || !missile.isConnected || n > 14) return;
+    const H = fx.clientHeight || 1, W = fx.clientWidth || 1;
+    const x = (missile.offsetLeft / W) * 100, y = (missile.offsetTop / H) * 100;
+    if (y > -4) {
+      const f = document.createElement('div');
+      f.className = 'msl-fumee';
+      f.style.left = x + '%'; f.style.top = (y - 3) + '%';
+      if (gros) f.style.width = f.style.height = '4.4%';
+      fx.appendChild(f);
+      f.animate([{ opacity: .9, transform: 'translate(-50%,-50%) scale(.5)' },
+                 { opacity: 0, transform: 'translate(-50%,-50%) scale(1.8)' }],
+                { duration: 900, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => f.remove(), 950);
+    }
+    n++;
+    setTimeout(tick, 90);
+  };
+  setTimeout(tick, 90);
+}
+
+
+/* ★ v3.10 : bascule (passage de tour, vue MA FLOTTE) seulement quand les
+   effets du tir sont terminés : explosion, onde d'eau, bonus révélé. On
+   attend leur disparition, puis 0,5 s, et jamais moins que l'ancien délai
+   `minMs`. Filet de sécurité : 6 s au plus. */
+function apresEffets(g, minMs, cb) {
+  const t0 = performance.now();
+  const fini = () => {
+    const ecoule = performance.now() - t0;
+    const actifs = g && g.fx && g.fx.querySelector('.xp, .gerbe, .bfx');
+    if (actifs && ecoule < 6000) { setTimeout(fini, 100); return; }
+    setTimeout(cb, Math.max(500, minMs - ecoule));
+  };
+  setTimeout(fini, 120);
+}
 /* ================= EFFETS VISUELS ================= */
 function addWave(g, x, y, color, dbl) {
   const w = document.createElement('div');
@@ -3005,7 +3419,7 @@ function addCrosshair(g, x, y) {
   const c = document.createElement('div');
   c.className = 'xh';
   c.style.left = x * 10 + '%'; c.style.top = y * 10 + '%';
-  c.innerHTML = '<svg viewBox="0 0 40 40" fill="none" stroke="#ffb454" stroke-width="1.6"><circle cx="20" cy="20" r="14"/><path d="M20 2v9M20 29v9M2 20h9M29 20h9"/></svg>';
+  c.innerHTML = svgReticule();  /* ★ v3.08 : réticule tactique */
   g.fx.appendChild(c);
 }
 const removeCrosshair = () => document.querySelectorAll('.xh').forEach(e => e.remove());
@@ -4134,10 +4548,7 @@ function launchFishingBoatMissile(cx, cy) {
   /* Crée le missile (petit triangle pointé vers le bas) */
   const missile = document.createElement('div');
   missile.className = 'stealth-missile';
-  missile.innerHTML = `<svg viewBox="0 0 20 30" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 10 0 L 16 20 L 10 30 L 4 20 Z" fill="#c9dde6" stroke="#6cf5b8" stroke-width="1.2"/>
-    <path d="M 10 0 L 13 12 L 7 12 Z" fill="#6cf5b8" opacity="0.4"/>
-  </svg>`;
+  missile.innerHTML = svgMissile(false); fumeeSuitMissile(missile, false);  /* ★ v3.08 */
   missile.style.left = targetX + '%';
   missile.style.top = '-15%';
   missile.style.transform = 'translate(-50%, -50%)';
@@ -4212,6 +4623,7 @@ function bigBoomAt(g, x, y) {
   boom.style.left = px + '%';
   boom.style.top = py + '%';
   g.fx.appendChild(boom);
+  explosionFx(g.fx, px, py, true);  /* ★ v3.08 */
   for (let i = 0; i < 16; i++) {
     const angle = (i / 16) * Math.PI * 2;
     const dist = 25 + Math.random() * 15;
@@ -4284,8 +4696,8 @@ function resolveFishingBoatImpact(x, y) {
     }, 2000);
     return;
   }
-  /* Sinon : passage de tour (le tir est perdu) */
-  setTimeout(() => {
+  /* Sinon : passage de tour (le tir est perdu) — ★ v3.10 : après les effets */
+  apresEffets(GRIDS.radar, 1500, () => {
     if (S.mode === 'online') {
       S.turn = 'them'; S.busy = false;
       updateTurnbar();
@@ -4300,7 +4712,7 @@ function resolveFishingBoatImpact(x, y) {
         paintMyFishingBoats();  /* affiche MES bateaux bleus sur MA grille */
       });
     }
-  }, 1500);
+  });
 }
 
 /* ================= MISSILE STRATUS (zone 3x3) ================= */
@@ -4421,10 +4833,7 @@ function doFireBigMissile(cx, cy) {
   const targetY = cy * 10 + 5;
   const missile = document.createElement('div');
   missile.className = 'big-missile';
-  missile.innerHTML = `<svg viewBox="0 0 30 50" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 15 0 L 25 35 L 15 50 L 5 35 Z" fill="#c9dde6" stroke="#ff5964" stroke-width="1.5"/>
-    <path d="M 15 0 L 19 18 L 11 18 Z" fill="#ff5964" opacity="0.4"/>
-  </svg>`;
+  missile.innerHTML = svgMissile(true); fumeeSuitMissile(missile, true);  /* ★ v3.08 */
   missile.style.left = targetX + '%';
   missile.style.top = '-20%';
   missile.style.transform = 'translate(-50%, -50%)';
@@ -4590,6 +4999,7 @@ function resolveBigMissileImpact(cx, cy) {
   boom.style.left = px + '%';
   boom.style.top = py + '%';
   GRIDS.radar.fx.appendChild(boom);
+  stratusFx(GRIDS.radar.fx, GRIDS.radar.ships, px, py);  /* ★ v3.08 : explosion puis onde */
   /* Beaucoup de particules (16 au lieu de 8) */
   for (let i = 0; i < 16; i++) {
     const angle = (i / 16) * Math.PI * 2;
@@ -4661,8 +5071,8 @@ function resolveBigMissileImpact(cx, cy) {
     return;
   }
 
-  /* Passage de tour */
-  setTimeout(() => {
+  /* Passage de tour — ★ v3.10 : après la fin de l'explosion et de l'onde */
+  apresEffets(GRIDS.radar, 1800 + sunkShips * 1000 + 500, () => {
     if (S.mode === 'online') {
       S.turn = 'them'; S.busy = false;
       updateTurnbar();
@@ -4676,7 +5086,7 @@ function resolveBigMissileImpact(cx, cy) {
         updateStealthButton();
       });
     }
-  }, 1800 + sunkShips * 1000 + 500);  /* +500ms pour laisser le bonus missile s'afficher */
+  });
 }
 
 /* Wrapper : après la chute du missile, on résout le tir (et affiche plouf/boum) */
@@ -4713,7 +5123,7 @@ function resolveAfterMissile(x, y) {
   if (r.over) { setTimeout(() => { if (S.battle) endGameLocal(S.localTurn); }, 1300); return; }
   /* Handoff : 2700ms si navire coulé (bonus à afficher), 1500ms sinon (tir dans l'eau/touché = plus rapide) */
   const handoffDelay = r.sunk ? 2700 : 1500;
-  setTimeout(() => {
+  apresEffets(GRIDS.radar, handoffDelay, () => {  /* ★ v3.10 */
     const next = 1 - S.localTurn;
     handoff('PASSEZ L\'APPAREIL', `AU TOUR DU JOUEUR ${next + 1}<br>L'autre joueur : regardez ailleurs.`, () => {
       S.localTurn = next; S.busy = false; switchView('radar'); paintBattle(); updateTurnbar();
@@ -4721,7 +5131,7 @@ function resolveAfterMissile(x, y) {
       tickStealthLockout(next);
       updateStealthButton();
     });
-  }, handoffDelay);
+  });
 }
 
 /* Affiche l'effet d'impact (plouf ou boum) */
@@ -4755,6 +5165,7 @@ function showImpactEffect(x, y, isHit) {
     boom.appendChild(ring2);
     boom.appendChild(ring3);
     GRIDS.radar.fx.appendChild(boom);
+    explosionFx(GRIDS.radar.fx, px, py, false);  /* ★ v3.08 */
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2;
       const dist = 15 + Math.random() * 10;
@@ -4785,6 +5196,7 @@ function showImpactEffect(x, y, isHit) {
     splash.appendChild(ring2);
     splash.appendChild(ring3);
     GRIDS.radar.fx.appendChild(splash);
+    gerbeFx(GRIDS.radar.fx, px, py);  /* ★ v3.08 : ondes d'eau */
     setTimeout(() => splash.remove(), 1000);
     Sound.miss(); vib([20]);
   }
@@ -5307,6 +5719,7 @@ function killDroneSequence(drone, fx, geom, batteries, startDelay) {
                     sb.style.left = eX + '%';
                     sb.style.top = eY + '%';
                     fx.appendChild(sb);
+                    if (b2 === 0) explosionFx(fx, eX, eY, false);  /* ★ v3.08 */
                     for (let j = 0; j < 6; j++) {
                       const a = (j / 6) * Math.PI * 2;
                       const d = 10 + Math.random() * 8;
@@ -5683,10 +6096,7 @@ function launchStealthMissile(cx, cy) {
   /* Crée le missile (petit triangle pointé vers le bas) */
   const missile = document.createElement('div');
   missile.className = 'stealth-missile';
-  missile.innerHTML = `<svg viewBox="0 0 20 30" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 10 0 L 16 20 L 10 30 L 4 20 Z" fill="#c9dde6" stroke="#6cf5b8" stroke-width="1.2"/>
-    <path d="M 10 0 L 13 12 L 7 12 Z" fill="#6cf5b8" opacity="0.4"/>
-  </svg>`;
+  missile.innerHTML = svgMissile(false); fumeeSuitMissile(missile, false);  /* ★ v3.08 */
   /* Position de départ : au-dessus de la grille (en haut) */
   missile.style.left = targetX + '%';
   missile.style.top = '-15%';
@@ -5943,6 +6353,7 @@ function onReport(r) {
     boomM.style.left = (r.x * 10 + 5) + '%';
     boomM.style.top = (r.y * 10 + 5) + '%';
     GRIDS.radar.fx.appendChild(boomM);
+    stratusFx(GRIDS.radar.fx, GRIDS.radar.ships, r.x * 10 + 5, r.y * 10 + 5);  /* ★ v3.08 */
     setTimeout(() => boomM.remove(), 1100);
     [GRIDS.radar.board, GRIDS.radar.wrap, document.getElementById('radar-holder')].forEach(el => {
       if (!el) return;
@@ -5984,11 +6395,11 @@ function onReport(r) {
     }
     if (r.over) { setTimeout(() => { if (S.battle) endGame(true, 'sink'); }, 1300); return; }
     /* 1.5s après le tir, bascule sur MA FLOTTE puis reste dessus pendant le tour adverse */
-    setTimeout(() => { switchView('mine'); paintBattle(); }, 1500);
-    setTimeout(() => {
-      S.turn = 'them'; S.busy = false;
-      updateTurnbar();
-    }, 2800);
+    /* ★ v3.10 : bascule après la fin de l'explosion / onde / bonus + 0,5 s */
+    apresEffets(GRIDS.radar, 1500, () => {
+      switchView('mine'); paintBattle();
+      setTimeout(() => { S.turn = 'them'; S.busy = false; updateTurnbar(); }, 1300);
+    });
     };
     if (waitBig > 30) setTimeout(applyBig, waitBig); else applyBig();
     return;
@@ -6033,15 +6444,13 @@ function onReport(r) {
   if (r.over) { setTimeout(() => { if (S.battle) endGame(true, 'sink'); }, 1300); return; }
   /* 1.5s après le tir, bascule sur MA FLOTTE pour voir l'état de sa flotte
      et y rester pendant le tour adverse (l'adversaire tire sur MA flotte). */
-  setTimeout(() => {
+  /* ★ v3.10 : bascule après la fin de l'explosion / onde / bonus + 0,5 s */
+  apresEffets(GRIDS.radar, 1500, () => {
     switchView('mine');
     paintBattle();
-  }, 1500);
-  /* Passage de tour après 2.8s — on reste sur MA FLOTTE */
-  setTimeout(() => {
-    S.turn = 'them'; S.busy = false;
-    updateTurnbar();
-  }, 2800);
+    /* Passage de tour 1,3 s après — on reste sur MA FLOTTE */
+    setTimeout(() => { S.turn = 'them'; S.busy = false; updateTurnbar(); }, 1300);
+  });
   };
   const runRep = () => { try { applyReport(); } catch(e) { console.error('onReport error:', e); S.busy = false; updateTurnbar(); } };
   if (waitRep > 30) setTimeout(runRep, waitRep); else runRep();
@@ -6099,10 +6508,7 @@ function onFire(m) {
     const px = m.x * 10 + 5, py = m.y * 10 + 5;
     const missile = document.createElement('div');
     missile.className = 'big-missile';
-    missile.innerHTML = `<svg viewBox="0 0 30 50" xmlns="http://www.w3.org/2000/svg">
-      <path d="M 15 0 L 25 35 L 15 50 L 5 35 Z" fill="#c9dde6" stroke="#ff5964" stroke-width="1.5"/>
-      <path d="M 15 0 L 19 18 L 11 18 Z" fill="#ff5964" opacity="0.4"/>
-    </svg>`;
+    missile.innerHTML = svgMissile(true); fumeeSuitMissile(missile, true);  /* ★ v3.08 */
     missile.style.cssText = `left:${px}%; top:-20%; transform:translate(-50%,-50%); position:absolute; z-index:8; width:8%;`;
     GRIDS.mine.fx.appendChild(missile);
     missile.animate([
@@ -6237,6 +6643,7 @@ function onFire(m) {
       boom.className = 'big-boom';
       boom.style.left = px + '%'; boom.style.top = py + '%';
       GRIDS.mine.fx.appendChild(boom);
+      stratusFx(GRIDS.mine.fx, GRIDS.mine.ships, px, py);  /* ★ v3.08 : ma flotte tangue */
       [GRIDS.mine.board, GRIDS.mine.wrap].forEach(el => {
         if (!el) return;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -6282,10 +6689,7 @@ function onFire(m) {
   const tx = m.x * 10 + 5, ty = m.y * 10 + 5;
   const missile = document.createElement('div');
   missile.className = 'stealth-missile';
-  missile.innerHTML = `<svg viewBox="0 0 20 30" xmlns="http://www.w3.org/2000/svg">
-    <path d="M 10 0 L 16 20 L 10 30 L 4 20 Z" fill="#c9dde6" stroke="#ff5964" stroke-width="1.2"/>
-    <path d="M 10 0 L 13 12 L 7 12 Z" fill="#ff5964" opacity="0.4"/>
-  </svg>`;
+  missile.innerHTML = svgMissile(false); fumeeSuitMissile(missile, false);  /* ★ v3.08 */
   missile.style.left = tx + '%';
   missile.style.top = '-15%';
   missile.style.transform = 'translate(-50%, -50%)';
@@ -6376,9 +6780,9 @@ function onFire(m) {
       setTimeout(() => {
         [board, wrap, holder].forEach(el => el && el.classList.remove('shake'));
       }, 450);
-      addFlash(g, m.x, m.y); addWave(g, m.x, m.y, '#ff5964', true); Sound.hit(); vib(r.sunk ? [90, 60, 90, 60, 220] : [60, 40, 80]);
+      explosionFx(g.fx, m.x * 10 + 5, m.y * 10 + 5, false);  /* ★ v3.08 */ Sound.hit(); vib(r.sunk ? [90, 60, 90, 60, 220] : [60, 40, 80]);
     }
-    else { addWave(g, m.x, m.y, '#9db4c0'); Sound.miss(); vib(20); }
+    else { gerbeFx(g.fx, m.x * 10 + 5, m.y * 10 + 5); Sound.miss(); vib(20); }  /* ★ v3.08 */
     paintBattle();
     logMsg(`<b class="k-bad">TIR ENNEMI</b> — ${r.hit ? (r.sunk ? 'VOTRE ' + FLEET_DEF[r.ship].name + ' COULÉ' : 'TOUCHÉ') : 'À L\'EAU'}`);
     if (r.sunk) checkCarrierSunkLockout(r.ship, 0);
@@ -6603,6 +7007,7 @@ function onDroneScanReceived(cx, cy, isSuper, mir) {
           boom.className = 'big-boom';
           boom.style.cssText = `left:${eX}%; top:${eY}%; transform:translate(-50%, -50%); z-index:21`;
           g.fx.appendChild(boom);
+          explosionFx(g.fx, eX, eY, false);  /* ★ v3.08 */
           for (let i = 0; i < 8; i++) {
             const a = (i / 8) * Math.PI * 2;
             const d = 12 + Math.random() * 8;
