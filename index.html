@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.04 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.07 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1031,6 +1031,25 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 #netbar.hidden{display:none}
 @keyframes netpulse{0%,100%{opacity:1}50%{opacity:.55}}
 </style>
+<style id="ajouts-v306">
+/* ================================================================
+   SUPER RAFALE · AJOUTS v3.06 (thème vert conservé)
+   Rafale redessiné · navires détaillés · sous-marin · batteries
+   ================================================================ */
+.rafale-logo{width:164px}
+@media (max-height:640px){ .rafale-logo{width:124px} }
+.ship svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+/* ---------- BATTERIES ANTI-DRONES : plus visibles ---------- */
+.anti-drone-marker{z-index:8; overflow:visible}
+.anti-drone-marker::before{content:""; position:absolute; inset:8%; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,79,97,.45) 0%, rgba(255,79,97,.12) 55%, transparent 72%);
+  border:1.5px solid rgba(255,120,130,.95); box-shadow:0 0 8px rgba(255,79,97,.7), inset 0 0 4px rgba(255,79,97,.6)}
+.anti-drone-marker::after{content:""; position:absolute; inset:8%; border-radius:50%;
+  border:1.5px solid rgba(255,79,97,.8); animation:adPing 1.8s ease-out infinite; pointer-events:none}
+@keyframes adPing{from{transform:scale(.85); opacity:.95}to{transform:scale(1.7); opacity:0}}
+.anti-drone-marker svg{width:92%; height:92%; opacity:1; z-index:1;
+  filter:drop-shadow(0 0 5px rgba(255,79,97,1)) drop-shadow(0 0 1.5px #fff)}
+</style>
 </head>
 <body>
 <!-- ★ v2.95 : sprite SVG des drones (silhouette A2 « N.Euron ») —
@@ -1089,7 +1108,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.04</p>
+    <p class="version" id="upd-version">v3.07</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1126,94 +1145,93 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
         <span class="hs-blip" style="--a:312deg"></span>
         <!-- Rafale vu du dessus — silhouette canard-delta ramassée -->
         <svg class="rafale-logo" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- ★ v3.06 : Rafale redessiné — vue de dessus, proportions fidèles :
+               nez long + perche de ravitaillement, canards rapprochés du
+               cockpit, grande voilure delta à saumons tronqués (rails MICA),
+               dérive unique, entrées d'air latérales, deux tuyères M88. -->
           <defs>
-            <linearGradient id="rafGrad-i" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#8aa3b0"/>
-              <stop offset="50%" stop-color="#5d7f8f"/>
-              <stop offset="100%" stop-color="#2a4452"/>
+            <linearGradient id="rfWing-i" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9fb6c6"/>
+              <stop offset="55%" stop-color="#6d8799"/>
+              <stop offset="100%" stop-color="#3b5466"/>
             </linearGradient>
-            <linearGradient id="cockGrad-i" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="rfBody-i" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#5d7688"/>
+              <stop offset="45%" stop-color="#b4c8d6"/>
+              <stop offset="55%" stop-color="#a3b9c8"/>
+              <stop offset="100%" stop-color="#4a6274"/>
+            </linearGradient>
+            <linearGradient id="rfCock-i" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#6cf5b8"/>
               <stop offset="100%" stop-color="#0d2c22"/>
             </linearGradient>
           </defs>
-          <!-- Ombre portée (suit la queue raccourcie) -->
-          <ellipse cx="100" cy="195" rx="45" ry="5" fill="rgba(0,0,0,.5)"/>
+          <!-- Ombre portée -->
+          <ellipse cx="100" cy="200" rx="58" ry="5" fill="rgba(0,0,0,.45)"/>
 
-          <!-- Ailes delta : mêmes angles que les canards (42°/42°/96°), proportions conservées -->
-          <path d="M 100 95 L 35.36 166.79 L 100 160 Z"
-                fill="url(#rafGrad-i)" stroke="#1e4a5e" stroke-width="1.5"/>
-          <path d="M 100 95 L 164.64 166.79 L 100 160 Z"
-                fill="url(#rafGrad-i)" stroke="#1e4a5e" stroke-width="1.5"/>
-          <!-- Nervures internes des ailes (vers le centre) -->
-          <line x1="100" y1="100" x2="67.68" y2="130.90" stroke="#1e4a5e" stroke-width="0.4" opacity="0.4"/>
-          <line x1="100" y1="100" x2="132.32" y2="130.90" stroke="#1e4a5e" stroke-width="0.4" opacity="0.4"/>
-          <line x1="100" y1="160" x2="100" y2="195" stroke="#1e4a5e" stroke-width="0.4" opacity="0.4"/>
+          <!-- VOILURE DELTA (bord d'attaque ~52°, saumons tronqués) -->
+          <path d="M 112 98 L 171 160 L 171 176 L 113 179 Z" fill="url(#rfWing-i)" stroke="#1e4a5e" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M 88 98 L 29 160 L 29 176 L 87 179 Z" fill="url(#rfWing-i)" stroke="#1e4a5e" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Élevons (gouvernes de bord de fuite) -->
+          <path d="M 116 170 L 168 168 M 141 169 L 141 177 M 84 170 L 32 168 M 59 169 L 59 177" stroke="#1e4a5e" stroke-width=".8" fill="none" opacity=".7"/>
+          <!-- Becs de bord d'attaque -->
+          <path d="M 115 104 L 166 158 M 85 104 L 34 158" stroke="#c9dde6" stroke-width=".7" opacity=".45"/>
 
-          <!-- Canards : triangles 20°/50°/110° avec pointes externes coupées
-               Ailes réduites de 30% en largeur ET en longueur (plus compactes). -->
-          <path d="M 90 80 L 72 103 L 75.5 105 L 90 101 Z"
-                fill="#5d7f8f" stroke="#1e4a5e" stroke-width="1"/>
-          <path d="M 110 80 L 128 103 L 124.5 105 L 110 101 Z"
-                fill="#5d7f8f" stroke="#1e4a5e" stroke-width="1"/>
-          <!-- Ligne de nervure visible des canards -->
-          <line x1="88" y1="88" x2="79" y2="100" stroke="#9db4c0" stroke-width="0.4" opacity="0.5"/>
-          <line x1="112" y1="88" x2="121" y2="100" stroke="#9db4c0" stroke-width="0.4" opacity="0.5"/>
+          <!-- Rails de saumon + missiles MICA en bout d'aile -->
+          <rect x="170" y="146" width="4" height="34" rx="1.5" fill="#3b5466" stroke="#1e4a5e" stroke-width=".8"/>
+          <rect x="26" y="146" width="4" height="34" rx="1.5" fill="#3b5466" stroke="#1e4a5e" stroke-width=".8"/>
+          <path d="M 172 140 L 173.6 146 L 170.4 146 Z M 28 140 L 29.6 146 L 26.4 146 Z" fill="#ff5964"/>
+          <!-- Charges sous voilure -->
+          <rect x="56" y="140" width="3" height="16" fill="#ff5964" rx="1.5"/>
+          <rect x="141" y="140" width="3" height="16" fill="#ff5964" rx="1.5"/>
+          <rect x="72" y="134" width="3" height="14" fill="#ffb454" rx="1.5"/>
+          <rect x="125" y="134" width="3" height="14" fill="#ffb454" rx="1.5"/>
 
-          <!-- Fuselage central : nez plus court, base 8px, angle ~25° -->
-          <path d="M 96 55 L 100 37 L 104 55 L 116 178 Q 100 188 84 178 Z"
-                fill="url(#rafGrad-i)" stroke="#1e4a5e" stroke-width="1.5"/>
-          <!-- Entrées d'air latérales -->
-          <path d="M 90 95 L 84 115 L 90 125 Z M 110 95 L 116 115 L 110 125 Z"
-                fill="#0a1a22"/>
-          <!-- Verrière cockpit (verre teint) -->
-          <path d="M 93 75 Q 100 69 107 75 L 106 97 Q 100 103 94 97 Z"
-                fill="url(#cockGrad-i)" stroke="#6cf5b8" stroke-width="1"/>
-          <!-- Ligne médiane du fuselage -->
-          <line x1="100" y1="105" x2="100" y2="180" stroke="#1e4a5e" stroke-width="0.5" opacity="0.5"/>
+          <!-- CANARDS (plans avant, juste derrière la verrière) -->
+          <path d="M 110 80 L 138 99 L 137 104 L 111 98 Z" fill="#7d96a8" stroke="#1e4a5e" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M 90 80 L 62 99 L 63 104 L 89 98 Z" fill="#7d96a8" stroke="#1e4a5e" stroke-width="1.1" stroke-linejoin="round"/>
 
-          <!-- Dérive verticale (suit la queue raccourcie) -->
-          <path d="M 95 150 L 100 180 L 105 150 Z"
-                fill="#5d7f8f" stroke="#1e4a5e" stroke-width="1"/>
+          <!-- FUSELAGE : nez ogival, entrées d'air, section arrière -->
+          <path d="M 100 12 C 101.8 15.5 106 31 108.4 56 L 110 72 L 115 84 L 116 120 L 114 170 L 113 186 L 87 186 L 86 170 L 84 120 L 85 84 L 90 72 L 92 56 C 94 31 98.2 15.5 100 12 Z"
+                fill="url(#rfBody-i)" stroke="#1e4a5e" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Entrées d'air (sous les canards) -->
+          <path d="M 110 76 L 116 86 L 116 96 L 111 92 Z M 90 76 L 84 86 L 84 96 L 89 92 Z" fill="#0a1a22" opacity=".9"/>
+          <!-- Perche de ravitaillement (côté droit, devant la verrière) -->
+          <path d="M 104.6 44 L 106.2 26" stroke="#c9dde6" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="106.2" cy="25.5" r="1.1" fill="#c9dde6"/>
+          <!-- Radôme (pointe sombre) -->
+          <path d="M 100 12 C 101.6 15 103.4 22 104.3 30 Q 100 32 95.7 30 C 96.6 22 98.4 15 100 12 Z" fill="#2a4452" opacity=".85"/>
 
-          <!-- Détails : missiles sous les ailes (repositionnés sous les nouvelles ailes) -->
-          <rect x="55" y="150" width="3" height="14" fill="#ff5964" rx="1.5"/>
-          <rect x="142" y="150" width="3" height="14" fill="#ff5964" rx="1.5"/>
-          <rect x="70" y="148" width="3" height="12" fill="#ffb454" rx="1.5"/>
-          <rect x="127" y="148" width="3" height="12" fill="#ffb454" rx="1.5"/>
+          <!-- VERRIÈRE -->
+          <path d="M 100 44 C 105 48 106 56 105.5 66 C 105 74 103 79 100 80 C 97 79 95 74 94.5 66 C 94 56 95 48 100 44 Z"
+                fill="url(#rfCock-i)" stroke="#6cf5b8" stroke-width="1"/>
+          <path d="M 98 50 C 99 49 101 49 102 50 L 101.5 60 L 98.5 60 Z" fill="#fff" opacity=".35"/>
+          <line x1="94.8" y1="68" x2="105.2" y2="68" stroke="#1e4a5e" stroke-width=".8" opacity=".8"/>
 
-          <!-- DOUBLE RÉACTEUR 3D — deux tuyères SNECMA M88 côte à côte -->
-          <!-- Réacteur gauche : bord extérieur (cylindre vu de 3/4) -->
-          <ellipse cx="95" cy="185" rx="7" ry="8" fill="#2a4452" stroke="#1e4a5e" stroke-width="1"/>
-          <!-- Profondeur tuyère gauche (anneau sombre) -->
-          <ellipse cx="95" cy="185" rx="4.5" ry="5.5" fill="#0a1a22" stroke="#1e4a5e" stroke-width="0.5"/>
-          <!-- Cœur incandescent gauche -->
-          <ellipse cx="95" cy="185" rx="2.5" ry="3" fill="#6cf5b8" opacity="0.95"/>
-          <!-- Reflet métallique gauche -->
-          <ellipse cx="93.5" cy="183.5" rx="1.2" ry="1.5" fill="#fff" opacity="0.85"/>
+          <!-- Dos du fuselage : ligne médiane + aérofreins -->
+          <line x1="100" y1="82" x2="100" y2="140" stroke="#1e4a5e" stroke-width=".6" opacity=".55"/>
+          <rect x="95" y="112" width="10" height="7" rx="1" fill="none" stroke="#1e4a5e" stroke-width=".6" opacity=".6"/>
 
-          <!-- Réacteur droit : bord extérieur -->
-          <ellipse cx="105" cy="185" rx="7" ry="8" fill="#3a5563" stroke="#1e4a5e" stroke-width="1"/>
-          <!-- Profondeur tuyère droite -->
-          <ellipse cx="105" cy="185" rx="4.5" ry="5.5" fill="#0a1a22" stroke="#1e4a5e" stroke-width="0.5"/>
-          <!-- Cœur incandescent droit -->
-          <ellipse cx="105" cy="185" rx="2.5" ry="3" fill="#6cf5b8" opacity="0.95"/>
-          <!-- Reflet métallique droit -->
-          <ellipse cx="103.5" cy="183.5" rx="1.2" ry="1.5" fill="#fff" opacity="0.85"/>
+          <!-- DÉRIVE unique (vue de dessus : lame fine) -->
+          <path d="M 98.6 134 L 101.4 134 L 101.2 192 L 98.8 192 Z" fill="#5d7688" stroke="#1e4a5e" stroke-width=".8"/>
 
-          <!-- Flammes jumelles (effet de postcombustion 3D) -->
-          <ellipse cx="95" cy="198" rx="3.5" ry="9" fill="#6cf5b8" opacity="0.65"/>
-          <ellipse cx="95" cy="195" rx="1.8" ry="5" fill="#fff" opacity="0.85"/>
-          <ellipse cx="105" cy="198" rx="3.5" ry="9" fill="#6cf5b8" opacity="0.65"/>
-          <ellipse cx="105" cy="195" rx="1.8" ry="5" fill="#fff" opacity="0.85"/>
-          <!-- Halo lumineux commun -->
-          <ellipse cx="100" cy="192" rx="10" ry="4" fill="#6cf5b8" opacity="0.18"/>
+          <!-- DEUX TUYÈRES M88 -->
+          <rect x="88" y="182" width="10" height="8" rx="2" fill="#2a4452" stroke="#1e4a5e" stroke-width="1"/>
+          <rect x="102" y="182" width="10" height="8" rx="2" fill="#3a5563" stroke="#1e4a5e" stroke-width="1"/>
+          <ellipse cx="93" cy="190" rx="4.6" ry="2.2" fill="#0a1a22"/>
+          <ellipse cx="107" cy="190" rx="4.6" ry="2.2" fill="#0a1a22"/>
+          <!-- Postcombustion -->
+          <ellipse class="flame" cx="93" cy="199" rx="3.4" ry="9" fill="#6cf5b8" opacity=".6"/>
+          <ellipse class="flame" cx="107" cy="199" rx="3.4" ry="9" fill="#6cf5b8" opacity=".6"/>
+          <ellipse cx="93" cy="195" rx="1.7" ry="4.5" fill="#fff" opacity=".85"/>
+          <ellipse cx="107" cy="195" rx="1.7" ry="4.5" fill="#fff" opacity=".85"/>
+          <ellipse cx="100" cy="194" rx="11" ry="4" fill="#6cf5b8" opacity=".16"/>
 
-          <!-- Inscription "RC" sur l'aile droite (déplacée de 3px droite) -->
-          <text x="136" y="146" font-family="IBM Plex Mono, monospace" font-size="7"
-                font-weight="600" fill="#020b12"
-                transform="rotate(42 136 146)" text-anchor="middle"
-                style="letter-spacing: 0">RC</text>
+          <!-- Cocarde + inscription RC -->
+          <circle cx="146" cy="160" r="4.2" fill="#2f6bff"/><circle cx="146" cy="160" r="2.8" fill="#f4f7fb"/><circle cx="146" cy="160" r="1.4" fill="#ff4f61"/>
+          <circle cx="54" cy="160" r="4.2" fill="#2f6bff"/><circle cx="54" cy="160" r="2.8" fill="#f4f7fb"/><circle cx="54" cy="160" r="1.4" fill="#ff4f61"/>
+          <text x="128" y="152" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600" fill="#020b12"
+                transform="rotate(48 128 152)" text-anchor="middle" style="letter-spacing:0">RC</text>
         </svg>
         <!-- Drone de combat : triangle 3D avec profondeur -->
         <svg class="drone-logo" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg">
@@ -1273,94 +1291,93 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
         <span class="hs-blip" style="--a:312deg"></span>
         <!-- Rafale vu du dessus — silhouette canard-delta ramassée -->
         <svg class="rafale-logo" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- ★ v3.06 : Rafale redessiné — vue de dessus, proportions fidèles :
+               nez long + perche de ravitaillement, canards rapprochés du
+               cockpit, grande voilure delta à saumons tronqués (rails MICA),
+               dérive unique, entrées d'air latérales, deux tuyères M88. -->
           <defs>
-            <linearGradient id="rafGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#8aa3b0"/>
-              <stop offset="50%" stop-color="#5d7f8f"/>
-              <stop offset="100%" stop-color="#2a4452"/>
+            <linearGradient id="rfWing" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9fb6c6"/>
+              <stop offset="55%" stop-color="#6d8799"/>
+              <stop offset="100%" stop-color="#3b5466"/>
             </linearGradient>
-            <linearGradient id="cockGrad" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="rfBody" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#5d7688"/>
+              <stop offset="45%" stop-color="#b4c8d6"/>
+              <stop offset="55%" stop-color="#a3b9c8"/>
+              <stop offset="100%" stop-color="#4a6274"/>
+            </linearGradient>
+            <linearGradient id="rfCock" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#6cf5b8"/>
               <stop offset="100%" stop-color="#0d2c22"/>
             </linearGradient>
           </defs>
-          <!-- Ombre portée (suit la queue raccourcie) -->
-          <ellipse cx="100" cy="195" rx="45" ry="5" fill="rgba(0,0,0,.5)"/>
+          <!-- Ombre portée -->
+          <ellipse cx="100" cy="200" rx="58" ry="5" fill="rgba(0,0,0,.45)"/>
 
-          <!-- Ailes delta : mêmes angles que les canards (42°/42°/96°), proportions conservées -->
-          <path d="M 100 95 L 35.36 166.79 L 100 160 Z"
-                fill="url(#rafGrad)" stroke="#1e4a5e" stroke-width="1.5"/>
-          <path d="M 100 95 L 164.64 166.79 L 100 160 Z"
-                fill="url(#rafGrad)" stroke="#1e4a5e" stroke-width="1.5"/>
-          <!-- Nervures internes des ailes (vers le centre) -->
-          <line x1="100" y1="100" x2="67.68" y2="130.90" stroke="#1e4a5e" stroke-width="0.4" opacity="0.4"/>
-          <line x1="100" y1="100" x2="132.32" y2="130.90" stroke="#1e4a5e" stroke-width="0.4" opacity="0.4"/>
-          <line x1="100" y1="160" x2="100" y2="195" stroke="#1e4a5e" stroke-width="0.4" opacity="0.4"/>
+          <!-- VOILURE DELTA (bord d'attaque ~52°, saumons tronqués) -->
+          <path d="M 112 98 L 171 160 L 171 176 L 113 179 Z" fill="url(#rfWing)" stroke="#1e4a5e" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M 88 98 L 29 160 L 29 176 L 87 179 Z" fill="url(#rfWing)" stroke="#1e4a5e" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Élevons (gouvernes de bord de fuite) -->
+          <path d="M 116 170 L 168 168 M 141 169 L 141 177 M 84 170 L 32 168 M 59 169 L 59 177" stroke="#1e4a5e" stroke-width=".8" fill="none" opacity=".7"/>
+          <!-- Becs de bord d'attaque -->
+          <path d="M 115 104 L 166 158 M 85 104 L 34 158" stroke="#c9dde6" stroke-width=".7" opacity=".45"/>
 
-          <!-- Canards : triangles 20°/50°/110° avec pointes externes coupées
-               Ailes réduites de 30% en largeur ET en longueur (plus compactes). -->
-          <path d="M 90 80 L 72 103 L 75.5 105 L 90 101 Z"
-                fill="#5d7f8f" stroke="#1e4a5e" stroke-width="1"/>
-          <path d="M 110 80 L 128 103 L 124.5 105 L 110 101 Z"
-                fill="#5d7f8f" stroke="#1e4a5e" stroke-width="1"/>
-          <!-- Ligne de nervure visible des canards -->
-          <line x1="88" y1="88" x2="79" y2="100" stroke="#9db4c0" stroke-width="0.4" opacity="0.5"/>
-          <line x1="112" y1="88" x2="121" y2="100" stroke="#9db4c0" stroke-width="0.4" opacity="0.5"/>
+          <!-- Rails de saumon + missiles MICA en bout d'aile -->
+          <rect x="170" y="146" width="4" height="34" rx="1.5" fill="#3b5466" stroke="#1e4a5e" stroke-width=".8"/>
+          <rect x="26" y="146" width="4" height="34" rx="1.5" fill="#3b5466" stroke="#1e4a5e" stroke-width=".8"/>
+          <path d="M 172 140 L 173.6 146 L 170.4 146 Z M 28 140 L 29.6 146 L 26.4 146 Z" fill="#ff5964"/>
+          <!-- Charges sous voilure -->
+          <rect x="56" y="140" width="3" height="16" fill="#ff5964" rx="1.5"/>
+          <rect x="141" y="140" width="3" height="16" fill="#ff5964" rx="1.5"/>
+          <rect x="72" y="134" width="3" height="14" fill="#ffb454" rx="1.5"/>
+          <rect x="125" y="134" width="3" height="14" fill="#ffb454" rx="1.5"/>
 
-          <!-- Fuselage central : nez plus court, base 8px, angle ~25° -->
-          <path d="M 96 55 L 100 37 L 104 55 L 116 178 Q 100 188 84 178 Z"
-                fill="url(#rafGrad)" stroke="#1e4a5e" stroke-width="1.5"/>
-          <!-- Entrées d'air latérales -->
-          <path d="M 90 95 L 84 115 L 90 125 Z M 110 95 L 116 115 L 110 125 Z"
-                fill="#0a1a22"/>
-          <!-- Verrière cockpit (verre teint) -->
-          <path d="M 93 75 Q 100 69 107 75 L 106 97 Q 100 103 94 97 Z"
-                fill="url(#cockGrad)" stroke="#6cf5b8" stroke-width="1"/>
-          <!-- Ligne médiane du fuselage -->
-          <line x1="100" y1="105" x2="100" y2="180" stroke="#1e4a5e" stroke-width="0.5" opacity="0.5"/>
+          <!-- CANARDS (plans avant, juste derrière la verrière) -->
+          <path d="M 110 80 L 138 99 L 137 104 L 111 98 Z" fill="#7d96a8" stroke="#1e4a5e" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M 90 80 L 62 99 L 63 104 L 89 98 Z" fill="#7d96a8" stroke="#1e4a5e" stroke-width="1.1" stroke-linejoin="round"/>
 
-          <!-- Dérive verticale (suit la queue raccourcie) -->
-          <path d="M 95 150 L 100 180 L 105 150 Z"
-                fill="#5d7f8f" stroke="#1e4a5e" stroke-width="1"/>
+          <!-- FUSELAGE : nez ogival, entrées d'air, section arrière -->
+          <path d="M 100 12 C 101.8 15.5 106 31 108.4 56 L 110 72 L 115 84 L 116 120 L 114 170 L 113 186 L 87 186 L 86 170 L 84 120 L 85 84 L 90 72 L 92 56 C 94 31 98.2 15.5 100 12 Z"
+                fill="url(#rfBody)" stroke="#1e4a5e" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Entrées d'air (sous les canards) -->
+          <path d="M 110 76 L 116 86 L 116 96 L 111 92 Z M 90 76 L 84 86 L 84 96 L 89 92 Z" fill="#0a1a22" opacity=".9"/>
+          <!-- Perche de ravitaillement (côté droit, devant la verrière) -->
+          <path d="M 104.6 44 L 106.2 26" stroke="#c9dde6" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="106.2" cy="25.5" r="1.1" fill="#c9dde6"/>
+          <!-- Radôme (pointe sombre) -->
+          <path d="M 100 12 C 101.6 15 103.4 22 104.3 30 Q 100 32 95.7 30 C 96.6 22 98.4 15 100 12 Z" fill="#2a4452" opacity=".85"/>
 
-          <!-- Détails : missiles sous les ailes (repositionnés sous les nouvelles ailes) -->
-          <rect x="55" y="150" width="3" height="14" fill="#ff5964" rx="1.5"/>
-          <rect x="142" y="150" width="3" height="14" fill="#ff5964" rx="1.5"/>
-          <rect x="70" y="148" width="3" height="12" fill="#ffb454" rx="1.5"/>
-          <rect x="127" y="148" width="3" height="12" fill="#ffb454" rx="1.5"/>
+          <!-- VERRIÈRE -->
+          <path d="M 100 44 C 105 48 106 56 105.5 66 C 105 74 103 79 100 80 C 97 79 95 74 94.5 66 C 94 56 95 48 100 44 Z"
+                fill="url(#rfCock)" stroke="#6cf5b8" stroke-width="1"/>
+          <path d="M 98 50 C 99 49 101 49 102 50 L 101.5 60 L 98.5 60 Z" fill="#fff" opacity=".35"/>
+          <line x1="94.8" y1="68" x2="105.2" y2="68" stroke="#1e4a5e" stroke-width=".8" opacity=".8"/>
 
-          <!-- DOUBLE RÉACTEUR 3D — deux tuyères SNECMA M88 côte à côte -->
-          <!-- Réacteur gauche : bord extérieur (cylindre vu de 3/4) -->
-          <ellipse cx="95" cy="185" rx="7" ry="8" fill="#2a4452" stroke="#1e4a5e" stroke-width="1"/>
-          <!-- Profondeur tuyère gauche (anneau sombre) -->
-          <ellipse cx="95" cy="185" rx="4.5" ry="5.5" fill="#0a1a22" stroke="#1e4a5e" stroke-width="0.5"/>
-          <!-- Cœur incandescent gauche -->
-          <ellipse cx="95" cy="185" rx="2.5" ry="3" fill="#6cf5b8" opacity="0.95"/>
-          <!-- Reflet métallique gauche -->
-          <ellipse cx="93.5" cy="183.5" rx="1.2" ry="1.5" fill="#fff" opacity="0.85"/>
+          <!-- Dos du fuselage : ligne médiane + aérofreins -->
+          <line x1="100" y1="82" x2="100" y2="140" stroke="#1e4a5e" stroke-width=".6" opacity=".55"/>
+          <rect x="95" y="112" width="10" height="7" rx="1" fill="none" stroke="#1e4a5e" stroke-width=".6" opacity=".6"/>
 
-          <!-- Réacteur droit : bord extérieur -->
-          <ellipse cx="105" cy="185" rx="7" ry="8" fill="#3a5563" stroke="#1e4a5e" stroke-width="1"/>
-          <!-- Profondeur tuyère droite -->
-          <ellipse cx="105" cy="185" rx="4.5" ry="5.5" fill="#0a1a22" stroke="#1e4a5e" stroke-width="0.5"/>
-          <!-- Cœur incandescent droit -->
-          <ellipse cx="105" cy="185" rx="2.5" ry="3" fill="#6cf5b8" opacity="0.95"/>
-          <!-- Reflet métallique droit -->
-          <ellipse cx="103.5" cy="183.5" rx="1.2" ry="1.5" fill="#fff" opacity="0.85"/>
+          <!-- DÉRIVE unique (vue de dessus : lame fine) -->
+          <path d="M 98.6 134 L 101.4 134 L 101.2 192 L 98.8 192 Z" fill="#5d7688" stroke="#1e4a5e" stroke-width=".8"/>
 
-          <!-- Flammes jumelles (effet de postcombustion 3D) -->
-          <ellipse cx="95" cy="198" rx="3.5" ry="9" fill="#6cf5b8" opacity="0.65"/>
-          <ellipse cx="95" cy="195" rx="1.8" ry="5" fill="#fff" opacity="0.85"/>
-          <ellipse cx="105" cy="198" rx="3.5" ry="9" fill="#6cf5b8" opacity="0.65"/>
-          <ellipse cx="105" cy="195" rx="1.8" ry="5" fill="#fff" opacity="0.85"/>
-          <!-- Halo lumineux commun -->
-          <ellipse cx="100" cy="192" rx="10" ry="4" fill="#6cf5b8" opacity="0.18"/>
+          <!-- DEUX TUYÈRES M88 -->
+          <rect x="88" y="182" width="10" height="8" rx="2" fill="#2a4452" stroke="#1e4a5e" stroke-width="1"/>
+          <rect x="102" y="182" width="10" height="8" rx="2" fill="#3a5563" stroke="#1e4a5e" stroke-width="1"/>
+          <ellipse cx="93" cy="190" rx="4.6" ry="2.2" fill="#0a1a22"/>
+          <ellipse cx="107" cy="190" rx="4.6" ry="2.2" fill="#0a1a22"/>
+          <!-- Postcombustion -->
+          <ellipse class="flame" cx="93" cy="199" rx="3.4" ry="9" fill="#6cf5b8" opacity=".6"/>
+          <ellipse class="flame" cx="107" cy="199" rx="3.4" ry="9" fill="#6cf5b8" opacity=".6"/>
+          <ellipse cx="93" cy="195" rx="1.7" ry="4.5" fill="#fff" opacity=".85"/>
+          <ellipse cx="107" cy="195" rx="1.7" ry="4.5" fill="#fff" opacity=".85"/>
+          <ellipse cx="100" cy="194" rx="11" ry="4" fill="#6cf5b8" opacity=".16"/>
 
-          <!-- Inscription "RC" sur l'aile droite (déplacée de 3px droite) -->
-          <text x="136" y="146" font-family="IBM Plex Mono, monospace" font-size="7"
-                font-weight="600" fill="#020b12"
-                transform="rotate(42 136 146)" text-anchor="middle"
-                style="letter-spacing: 0">RC</text>
+          <!-- Cocarde + inscription RC -->
+          <circle cx="146" cy="160" r="4.2" fill="#2f6bff"/><circle cx="146" cy="160" r="2.8" fill="#f4f7fb"/><circle cx="146" cy="160" r="1.4" fill="#ff4f61"/>
+          <circle cx="54" cy="160" r="4.2" fill="#2f6bff"/><circle cx="54" cy="160" r="2.8" fill="#f4f7fb"/><circle cx="54" cy="160" r="1.4" fill="#ff4f61"/>
+          <text x="128" y="152" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="600" fill="#020b12"
+                transform="rotate(48 128 152)" text-anchor="middle" style="letter-spacing:0">RC</text>
         </svg>
         <!-- Drone de combat : triangle 3D avec profondeur -->
         <svg class="drone-logo" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg">
@@ -1588,7 +1605,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
         <button class="btn primary" id="btn-rematch">REVANCHE</button>
         <button class="btn hidden" id="btn-inscribe">INSCRIRE MON SCORE</button>
         <button class="btn" id="btn-hof-end">HALL OF FAME</button>
-        <button class="btn ghost" id="btn-home2">RETOUR AU PORT</button>
+        <button class="btn ghost" id="btn-home2">RETOUR À LA BASE</button>
       </div>
     </section>
 
@@ -1613,7 +1630,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 <div class="overlay hidden" id="dead">
   <h2>LIAISON PERDUE</h2>
   <p>La connexion avec l'adversaire a été interrompue. La manche est annulée.</p>
-  <div class="menu"><button class="btn primary" id="btn-dead-home">RETOUR AU PORT</button></div>
+  <div class="menu"><button class="btn primary" id="btn-dead-home">RETOUR À LA BASE</button></div>
 </div>
 
 <div class="overlay hidden" id="confirm">
@@ -1663,7 +1680,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.04';
+const GAME_VERSION = '3.07';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -2678,20 +2695,226 @@ mountGrid('radar-holder', 'radar', true);
 mountGrid('mine-holder', 'mine', false);
 
 /* ================= RENDU ================= */
-function hullPath(L) {
-  return `M10 14 L${L-34} 14 Q${L-6} 24 ${L-3} 50 Q${L-6} 76 ${L-34} 86 L10 86 Q4 86 4 78 L4 22 Q4 14 10 14 Z`;
+/* ★ v3.06 : NAVIRES REDESSINÉS (thème vert phosphore) — vue de dessus, proue à
+   droite (rotation -90° en vertical → proue en haut). Un dessin par type :
+   porte-avions · croiseur · frégate · sous-marin · torpilleur.
+   shipSVG(len, vert, wreck, type) — type optionnel (id FLEET_DEF) : sans
+   lui, le dessin est choisi selon la longueur.
+   La coque reste un <path> au trait #9db4c0 (les règles CSS .ship.bad path
+   la colorent en rouge pendant un placement invalide). Aucune gradient/id →
+   pas de collision quand plusieurs navires sont affichés. */
+function hullPath(L, w) {
+  /* w = demi-largeur de coque (sur 50) — proue effilée, poupe à tableau */
+  const t = 50 - w, b = 50 + w, k = Math.min(L * 0.38, 150);
+  return `M8 ${t + 3} L${L - k} ${t} Q${L - 18} ${t + 4} ${L - 3} 50 Q${L - 18} ${b - 4} ${L - k} ${b} L8 ${b - 3} Q3 ${b - 3} 3 ${b - 8} L3 ${t + 8} Q3 ${t + 3} 8 ${t + 3} Z`;
 }
-function shipSVG(len, vert, wreck) {
+/* Palette commune intact / épave */
+function shipColors(wreck) {
+  return wreck
+    ? { hull: '#3a2a31', deck: '#4a3038', det: 'rgba(255,120,130,.55)', dk: '#24161b', lt: 'rgba(0,0,0,0)', foam: 'rgba(0,0,0,0)',
+        stroke: 'rgba(255,89,100,.85)', red: 'rgba(255,89,100,.5)', boat: '#5a3a42' }
+    : { hull: '#4b6276', deck: '#647e93', det: '#a9bfd6', dk: '#2b3c4c', lt: '#6cf5b8', foam: 'rgba(210,235,255,.45)',
+        stroke: '#9db4c0', red: '#ff5964', boat: '#e8eef5' };
+}
+/* Petits éléments réutilisables (coordonnées en unités de 100 / case) */
+const SHP = {
+  turret: (C, x, r) =>
+    `<circle cx="${x}" cy="50" r="${r}" fill="${C.dk}" stroke="${C.det}" stroke-width="2"/>` +
+    `<circle cx="${x - r * .35}" cy="50" r="${r * .35}" fill="${C.det}" opacity=".5"/>` +
+    `<rect x="${x}" y="47.5" width="${r * 2.2}" height="5" rx="2" fill="${C.det}"/>`,
+  ciws: (C, x, y) =>
+    `<circle cx="${x}" cy="${y}" r="4.6" fill="${C.det}" stroke="${C.dk}" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="1.6" fill="${C.dk}"/>`,
+  heli: (C, x, r) =>
+    `<circle cx="${x}" cy="50" r="${r}" fill="none" stroke="${C.det}" stroke-width="2" opacity=".85"/>` +
+    `<path d="M${x - 7} 42 v16 M${x + 7} 42 v16 M${x - 7} 50 h14" stroke="${C.det}" stroke-width="2.4" opacity=".85"/>`,
+  vls: (C, x, cols) => {
+    let s = '';
+    for (let i = 0; i < cols; i++) for (let j = 0; j < 2; j++)
+      s += `<rect x="${x + i * 9}" y="${41 + j * 10}" width="7" height="7" rx="1" fill="${C.dk}" opacity=".9"/>`;
+    return s;
+  },
+  funnel: (C, x, y, w, h) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${C.dk}" stroke="${C.det}" stroke-width="1.2"/>` +
+    `<rect x="${x + 3}" y="${y + h / 2 - 2}" width="${w - 6}" height="4" rx="2" fill="#0d151d" opacity=".85"/>`,
+  mast: (C, x, span) =>
+    `<line x1="${x}" y1="${50 - span}" x2="${x}" y2="${50 + span}" stroke="${C.det}" stroke-width="2"/>` +
+    `<circle cx="${x}" cy="50" r="4" fill="${C.det}"/><circle cx="${x}" cy="50" r="1.8" fill="${C.lt}"/>`,
+  boats: (C, x, t, b) =>
+    `<rect x="${x}" y="${t + 5}" width="16" height="6" rx="3" fill="${C.boat}" opacity=".85"/>` +
+    `<rect x="${x}" y="${b - 11}" width="16" height="6" rx="3" fill="${C.boat}" opacity=".85"/>`,
+  tubes: (C, x, y) =>
+    `<rect x="${x}" y="${y}" width="20" height="4" rx="2" fill="${C.dk}" stroke="${C.det}" stroke-width="1"/>` +
+    `<rect x="${x}" y="${y + 5}" width="20" height="4" rx="2" fill="${C.dk}" stroke="${C.det}" stroke-width="1"/>`,
+  /* sillage + vague d'étrave (hors coque, dessinés AVANT la coque) */
+  water: (C, L, t, b) =>
+    `<path d="M${L - 4} 50 Q${L - 24} ${t - 5} ${L - 80} ${t - 3} M${L - 4} 50 Q${L - 24} ${b + 5} ${L - 80} ${b + 3}" stroke="${C.foam}" stroke-width="2" fill="none" stroke-linecap="round"/>` +
+    `<path d="M4 ${t + 6} L-16 ${t - 2} M4 ${b - 6} L-16 ${b + 2} M2 50 L-12 50" stroke="${C.foam}" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`,
+  /* garde-corps (pointillé) + joints de tôle du pont */
+  deckLines: (C, L, w) => {
+    let s = `<path d="${hullPath(L - 10, w - 6)}" transform="translate(5 0)" fill="none" stroke="${C.det}" stroke-width="1.2" stroke-dasharray="1.5 4" opacity=".55"/>`;
+    for (let x = 100; x < L - 80; x += 100)
+      s += `<line x1="${x}" y1="${50 - w + 8}" x2="${x}" y2="${50 + w - 8}" stroke="${C.dk}" stroke-width="1" opacity=".45"/>`;
+    return s;
+  },
+  /* guindeaux + chaînes d'ancre à la proue */
+  anchor: (C, L) =>
+    `<circle cx="${L - 46}" cy="44" r="2.6" fill="${C.dk}"/><circle cx="${L - 46}" cy="56" r="2.6" fill="${C.dk}"/>` +
+    `<path d="M${L - 44} 44 L${L - 26} 47 M${L - 44} 56 L${L - 26} 53" stroke="${C.dk}" stroke-width="1.4" stroke-dasharray="2 2"/>`,
+  wreckFx: (L) =>
+    `<path d="M${L * 0.3} 30 L${L * 0.36} 52 L${L * 0.31} 70" stroke="rgba(255,89,100,.7)" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+    `<circle cx="${L * 0.62}" cy="46" r="13" fill="rgba(0,0,0,.35)"/><circle cx="${L * 0.45}" cy="58" r="7" fill="rgba(0,0,0,.3)"/>`,
+};
+function shipSVG(len, vert, wreck, type) {
   const L = len * 100;
-  const hull = hullPath(L);
-  const deck = `<line x1="18" y1="50" x2="${L-46}" y2="50" stroke="${wreck ? 'rgba(255,89,100,.5)' : 'rgba(108,245,184,.55)'}" stroke-width="2.5" stroke-dasharray="8 8"/>`;
-  let seps = '';
-  for (let x = 100; x < L - 60; x += 100)
-    seps += `<line x1="${x}" y1="24" x2="${x}" y2="76" stroke="rgba(157,180,192,.4)" stroke-width="2"/>`;
-  const bridge = `<rect x="18" y="37" width="27" height="26" rx="2" fill="rgba(157,180,192,.3)" stroke="rgba(157,180,192,.6)" stroke-width="2"/>`;
-  const inner = `<path d="${hull}" fill="rgba(157,180,192,.14)" stroke="${wreck ? 'rgba(255,89,100,.85)' : '#9db4c0'}" stroke-width="4" stroke-linejoin="round" ${wreck ? 'stroke-dasharray="7 5"' : ''}/>${seps}${deck}${bridge}`;
+  /* ★ v3.06 : type optionnel (id FLEET_DEF) — 'sm' = vrai sous-marin */
+  if (type === 'sm') return subSVG(L, vert, wreck);
+  const C = shipColors(wreck);
+  const w = len === 5 ? 40 : len === 4 ? 33 : len === 3 ? 30 : 26;
+  const t = 50 - w, b = 50 + w;
+  const water = SHP.water(C, L, t, b);
+  const hull = `<path d="${hullPath(L, w)}" fill="${C.hull}" stroke="${C.stroke}" stroke-width="3.5" stroke-linejoin="round" ${wreck ? 'stroke-dasharray="9 6"' : ''}/>`;
+  const inset = `<path d="${hullPath(L - 10, w - 6)}" transform="translate(5 0)" fill="${C.deck}" opacity=".9"/>`;
+  let d = SHP.deckLines(C, L, w);
+  if (len === 5) {
+    /* PORTE-AVIONS : pont d'envol, piste oblique, brins d'arrêt, ascenseurs,
+       catapultes, îlot tribord avec radar + mât, avions et hélico parqués */
+    d = `<path d="${hullPath(L - 10, w - 6)}" transform="translate(5 0)" fill="none" stroke="${C.det}" stroke-width="1.2" stroke-dasharray="1.5 4" opacity=".5"/>`;
+    d += `<path d="M30 22 L${L - 120} 18 L${L - 40} 34 L${L - 40} 66 L30 78 Z" fill="${C.dk}" opacity=".55"/>`;
+    /* piste oblique + axe */
+    d += `<path d="M34 70 L${L - 175} 26 M44 77 L${L - 165} 33" stroke="${C.det}" stroke-width="1.2" opacity=".35"/>`;
+    d += `<line x1="40" y1="64" x2="${L - 170}" y2="30" stroke="${C.boat}" stroke-width="2" stroke-dasharray="12 10" opacity=".75"/>`;
+    d += `<line x1="${L - 230}" y1="50" x2="${L - 50}" y2="50" stroke="${C.boat}" stroke-width="2" stroke-dasharray="12 10" opacity=".75"/>`;
+    /* brins d'arrêt */
+    for (let i = 0; i < 4; i++) d += `<line x1="${66 + i * 12}" y1="${56 - i * 3}" x2="${74 + i * 12}" y2="${70 - i * 3}" stroke="${C.det}" stroke-width="1.4" opacity=".6"/>`;
+    /* catapultes avant */
+    d += `<line x1="${L - 200}" y1="42" x2="${L - 60}" y2="40" stroke="${C.det}" stroke-width="1.6" opacity=".6"/>`;
+    d += `<line x1="${L - 200}" y1="58" x2="${L - 60}" y2="60" stroke="${C.det}" stroke-width="1.6" opacity=".6"/>`;
+    d += `<rect x="${L - 70}" y="36" width="5" height="8" fill="${C.dk}"/><rect x="${L - 70}" y="56" width="5" height="8" fill="${C.dk}"/>`;
+    /* ascenseurs (bords de pont) */
+    d += `<rect x="${L * 0.36}" y="14" width="22" height="9" rx="1" fill="${C.deck}" stroke="${C.det}" stroke-width="1" opacity=".9"/>`;
+    d += `<rect x="${L * 0.70}" y="77" width="22" height="9" rx="1" fill="${C.deck}" stroke="${C.det}" stroke-width="1" opacity=".9"/>`;
+    /* îlot : passerelle, cheminée, radar, mât */
+    const ix = L * 0.50;
+    d += `<rect x="${ix}" y="73" width="70" height="15" rx="3" fill="${C.det}" stroke="${C.dk}" stroke-width="1.5"/>`;
+    d += `<rect x="${ix + 6}" y="76" width="16" height="9" rx="2" fill="${C.dk}"/>`;
+    d += `<circle cx="${ix + 34}" cy="80.5" r="5" fill="${C.boat}" stroke="${C.dk}" stroke-width="1"/>`;
+    d += `<line x1="${ix + 52}" y1="74" x2="${ix + 52}" y2="87" stroke="${C.dk}" stroke-width="2"/><circle cx="${ix + 52}" cy="80.5" r="2.4" fill="${C.lt}"/>`;
+    d += SHP.ciws(C, ix - 10, 82) + SHP.ciws(C, L - 52, 26);
+    /* avions parqués (Rafale M stylisés) */
+    const jet = (x, y, s = 1) =>
+      `<path d="M${x + 16 * s} ${y} L${x} ${y - 6 * s} L${x + 3 * s} ${y} L${x} ${y + 6 * s} Z M${x + 11 * s} ${y - 2.5 * s} L${x + 8 * s} ${y - 5 * s} L${x + 8 * s} ${y + 5 * s} L${x + 11 * s} ${y + 2.5 * s} Z" fill="${C.det}" opacity=".9"/>`;
+    for (let i = 0; i < 4; i++) d += jet(66 + i * 30, 29);
+    d += jet(ix - 40, 72) + jet(L - 150, 66, .9) + jet(L - 120, 66, .9);
+    /* hélicoptère */
+    d += `<circle cx="${L * 0.30}" cy="72" r="6" fill="${C.det}" opacity=".85"/><path d="M${L * 0.30 - 11} 72 h22 M${L * 0.30} 61 v22" stroke="${C.det}" stroke-width="1.4" opacity=".75"/>`;
+  } else if (len === 4) {
+    /* CROISEUR : 2 tourelles, VLS avant/arrière, superstructure + mât radar,
+       2 cheminées, CIWS, embarcations, hélipad, ancres */
+    d += SHP.anchor(C, L);
+    d += SHP.turret(C, L - 95, 11);
+    d += SHP.vls(C, L - 165, 4);
+    d += `<path d="M${L * 0.40} 33 L${L * 0.62} 35 L${L * 0.67} 50 L${L * 0.62} 65 L${L * 0.40} 67 Z" fill="${C.det}" stroke="${C.dk}" stroke-width="2"/>`;
+    d += `<path d="M${L * 0.60} 40 L${L * 0.645} 50 L${L * 0.60} 60" stroke="${C.dk}" stroke-width="3" fill="none"/>`;
+    d += `<rect x="${L * 0.55}" y="44" width="14" height="12" rx="2" fill="${C.dk}"/>`;
+    d += SHP.mast(C, L * 0.50, 13);
+    d += SHP.funnel(C, L * 0.41, 43, 18, 14);
+    d += SHP.boats(C, L * 0.42, t, b);
+    d += SHP.ciws(C, L * 0.66, 34) + SHP.ciws(C, L * 0.38, 62);
+    d += SHP.vls(C, L * 0.26, 3);
+    /* tourelle arrière orientée vers la poupe */
+    d += `<circle cx="${L * 0.22}" cy="50" r="9" fill="${C.dk}" stroke="${C.det}" stroke-width="2"/><rect x="${L * 0.22 - 19}" y="48" width="19" height="4" rx="2" fill="${C.det}"/>`;
+    d += SHP.heli(C, 38, 16);
+  } else if (len === 3) {
+    /* FRÉGATE (FREMM / FDI) : tourelle, VLS, superstructure furtive,
+       mât intégré, cheminée, CIWS, tubes, embarcations, hangar + hélipad */
+    d += SHP.anchor(C, L);
+    d += SHP.turret(C, L - 70, 10);
+    d += SHP.vls(C, L - 122, 2);
+    d += `<path d="M${L * 0.34} 35 L${L * 0.60} 37 L${L * 0.67} 50 L${L * 0.60} 63 L${L * 0.34} 65 L${L * 0.30} 50 Z" fill="${C.det}" stroke="${C.dk}" stroke-width="2"/>`;
+    d += `<path d="M${L * 0.58} 41 L${L * 0.635} 50 L${L * 0.58} 59" stroke="${C.dk}" stroke-width="3" fill="none"/>`;
+    d += `<path d="M${L * 0.47} 44 L${L * 0.55} 45 L${L * 0.57} 50 L${L * 0.55} 55 L${L * 0.47} 56 Z" fill="${C.dk}"/>`;
+    d += `<circle cx="${L * 0.515}" cy="50" r="3" fill="${C.lt}"/>`;
+    d += SHP.funnel(C, L * 0.37, 44, 15, 12);
+    d += SHP.ciws(C, L * 0.31, 36);
+    d += SHP.tubes(C, L * 0.30, b - 15);
+    d += SHP.boats(C, L * 0.45, t + 1, b - 1);
+    /* hangar hélico */
+    d += `<rect x="62" y="37" width="${L * 0.30 - 62}" height="26" rx="2" fill="${C.deck}" stroke="${C.dk}" stroke-width="1.5"/>`;
+    d += SHP.heli(C, 36, 15);
+  } else {
+    /* TORPILLEUR : canon d'étrave, passerelle + mât, tubes lance-torpilles,
+       radeau, échappements */
+    d += SHP.turret(C, L - 50, 7);
+    d += `<path d="M${L * 0.40} 39 L${L * 0.64} 41 L${L * 0.70} 50 L${L * 0.64} 59 L${L * 0.40} 61 Z" fill="${C.det}" stroke="${C.dk}" stroke-width="2"/>`;
+    d += `<path d="M${L * 0.62} 43 L${L * 0.675} 50 L${L * 0.62} 57" stroke="${C.dk}" stroke-width="2.6" fill="none"/>`;
+    d += SHP.mast(C, L * 0.52, 9);
+    d += `<rect x="26" y="33" width="44" height="7" rx="3.5" fill="${C.dk}" stroke="${C.det}" stroke-width="1.5"/>`;
+    d += `<rect x="26" y="60" width="44" height="7" rx="3.5" fill="${C.dk}" stroke="${C.det}" stroke-width="1.5"/>`;
+    d += `<circle cx="70" cy="36.5" r="2" fill="${C.red}"/><circle cx="70" cy="63.5" r="2" fill="${C.red}"/>`;
+    d += `<rect x="${L * 0.32}" y="45" width="12" height="10" rx="5" fill="${C.boat}" opacity=".8"/>`;
+    d += `<circle cx="16" cy="44" r="2.4" fill="${C.dk}"/><circle cx="16" cy="56" r="2.4" fill="${C.dk}"/>`;
+  }
+  if (wreck) d += SHP.wreckFx(L);
+  const inner = water + hull + inset + d;
   const body = vert ? `<g transform="translate(0,${L}) rotate(-90)">${inner}</g>` : inner;
   return `<svg viewBox="${vert ? '0 0 100 ' + L : '0 0 ' + L + ' 100'}" preserveAspectRatio="none">${body}</svg>`;
+}
+
+/* ★ v3.06 : SOUS-MARIN d'attaque (type Suffren) — vue de dessus, en plongée
+   périscopique : coque en cigare noire à revêtement anéchoïque, dôme sonar,
+   kiosque avec mâts (périscope, radar, antennes) et barres de plongée,
+   trappes, safrans en X, hydrojet, antenne remorquée, écume + bulles. */
+function subSVG(L, vert, wreck) {
+  const C = wreck
+    ? { hull: '#2e1d23', top: '#3e252c', sail: '#4a2a33', det: 'rgba(255,120,130,.55)', foam: 'rgba(0,0,0,0)', stroke: 'rgba(255,89,100,.85)', lt: 'rgba(0,0,0,0)', sonar: '#3a2228', tile: 'rgba(255,120,130,.12)' }
+    : { hull: '#1b2632', top: '#2c3c4c', sail: '#3a4d60', det: '#8fa6bd', foam: 'rgba(210,235,255,.42)', stroke: '#9db4c0', lt: '#6cf5b8', sonar: '#25323f', tile: 'rgba(143,166,189,.13)' };
+  const t = 31, b = 69;
+  const hull = `M34 50 C44 ${t + 7} 70 ${t} 112 ${t} L${L - 58} ${t} C${L - 20} ${t} ${L - 5} 40 ${L - 5} 50 C${L - 5} 60 ${L - 20} ${b} ${L - 58} ${b} L112 ${b} C70 ${b} 44 ${b - 7} 34 50 Z`;
+  let d = '';
+  /* écume d'étrave + sillage + bulles + antenne remorquée */
+  d += `<path d="M${L - 3} 50 Q${L - 30} 22 ${L - 110} 24 M${L - 3} 50 Q${L - 30} 78 ${L - 110} 76" stroke="${C.foam}" stroke-width="2" fill="none"/>`;
+  d += `<path d="M${L - 60} 26 Q${L - 140} 22 ${L - 190} 27 M${L - 60} 74 Q${L - 140} 78 ${L - 190} 73" stroke="${C.foam}" stroke-width="1.2" fill="none" opacity=".6"/>`;
+  d += `<path d="M14 50 L-6 43 M14 50 L-6 57" stroke="${C.foam}" stroke-width="1.6"/>`;
+  for (const [x, y, r] of [[2, 47, 2], [-8, 53, 1.6], [-16, 48, 1.2], [8, 55, 1.3]])
+    d += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${C.foam}" stroke-width="1"/>`;
+  d += `<path d="M24 52 Q4 56 -18 60" stroke="${C.det}" stroke-width="1" fill="none" opacity=".45" stroke-dasharray="3 2"/>`;
+  /* safrans en X (vus de dessus : barres horizontales + dérive) */
+  d += `<path d="M44 45 L20 32 L15 34 L36 48 Z M44 55 L20 68 L15 66 L36 52 Z" fill="${C.top}" stroke="${C.stroke}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  d += `<path d="M22 34 L20 32 M22 66 L20 68" stroke="${C.det}" stroke-width="2"/>`;
+  d += `<path d="M42 50 L12 50" stroke="${C.det}" stroke-width="3.4" stroke-linecap="round"/>`;
+  /* hydrojet caréné (anneau + aubes) */
+  d += `<ellipse cx="30" cy="50" rx="5" ry="8" fill="${C.top}" stroke="${C.stroke}" stroke-width="1.6"/>`;
+  d += `<path d="M27 45 L33 55 M27 55 L33 45" stroke="${C.det}" stroke-width=".9" opacity=".7"/>`;
+  const body = `<path d="${hull}" fill="${C.hull}" stroke="${C.stroke}" stroke-width="3" stroke-linejoin="round" ${wreck ? 'stroke-dasharray="9 6"' : ''}/>`;
+  let top = '';
+  /* revêtement anéchoïque (quadrillage de tuiles très discret) */
+  for (let x = 70; x < L - 40; x += 12) top += `<line x1="${x}" y1="${t + 4}" x2="${x}" y2="${b - 4}" stroke="${C.tile}" stroke-width="1"/>`;
+  top += `<path d="M70 ${t + 10} L${L - 40} ${t + 10} M70 ${b - 10} L${L - 40} ${b - 10}" stroke="${C.tile}" stroke-width="1"/>`;
+  /* dôme sonar d'étrave */
+  top += `<path d="M${L - 40} ${t + 3} C${L - 14} ${t + 5} ${L - 8} 42 ${L - 8} 50 C${L - 8} 58 ${L - 14} ${b - 5} ${L - 40} ${b - 3} Z" fill="${C.sonar}" opacity=".9"/>`;
+  top += `<path d="M${L - 34} 40 Q${L - 22} 50 ${L - 34} 60" stroke="${C.det}" stroke-width="1" fill="none" opacity=".4"/>`;
+  /* reflet dorsal + sections de coque */
+  top += `<path d="M70 41 C100 37 150 37 ${L - 60} 38" stroke="${C.top}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  top += `<path d="M112 ${t + 2} L112 ${b - 2} M${L - 92} ${t + 1} L${L - 92} ${b - 1}" stroke="${C.top}" stroke-width="1.6" opacity=".9"/>`;
+  /* trappes (sas plongeurs / missiles de croisière) + écoutille arrière */
+  for (let i = 0; i < 4; i++) top += `<rect x="${126 + i * 15}" y="45" width="10" height="10" rx="2" fill="${C.top}" stroke="${C.det}" stroke-width="1.2" opacity=".75"/>`;
+  top += `<circle cx="90" cy="50" r="4" fill="${C.top}" stroke="${C.det}" stroke-width="1" opacity=".75"/>`;
+  /* kiosque + barres de plongée + mâts */
+  const kx = L * 0.62;
+  top += `<path d="M${kx + 13} 28 L${kx + 25} 28 L${kx + 25} 72 L${kx + 13} 72 Z" fill="${C.sail}" stroke="${C.stroke}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  top += `<line x1="${kx + 19}" y1="30" x2="${kx + 19}" y2="70" stroke="${C.hull}" stroke-width="1" opacity=".6"/>`;
+  top += `<path d="M${kx} 50 C${kx} 43 ${kx + 6} 41.5 ${kx + 14} 41.5 L${kx + 46} 42 C${kx + 54} 42.5 ${kx + 58} 46 ${kx + 58} 50 C${kx + 58} 54 ${kx + 54} 57.5 ${kx + 46} 58 L${kx + 14} 58.5 C${kx + 6} 58.5 ${kx} 57 ${kx} 50 Z" fill="${C.sail}" stroke="${C.stroke}" stroke-width="1.6"/>`;
+  top += `<rect x="${kx + 38}" y="46.5" width="12" height="7" rx="3.5" fill="${C.hull}"/>`;
+  for (const [x, r] of [[kx + 10, 1.8], [kx + 18, 2.2], [kx + 26, 1.6], [kx + 32, 2]])
+    top += `<circle cx="${x}" cy="50" r="${r}" fill="${C.det}"/>`;
+  top += `<circle cx="${kx + 44}" cy="50" r="1.8" fill="${C.lt}"/>`;
+  if (wreck) {
+    top += `<path d="M${L * 0.35} 34 L${L * 0.41} 52 L${L * 0.36} 66" stroke="rgba(255,89,100,.75)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    top += `<circle cx="${L * 0.5}" cy="50" r="11" fill="rgba(0,0,0,.35)"/>`;
+  }
+  const inner = d + body + top;
+  const g = vert ? `<g transform="translate(0,${L}) rotate(-90)">${inner}</g>` : inner;
+  return `<svg viewBox="${vert ? '0 0 100 ' + L : '0 0 ' + L + ' 100'}" preserveAspectRatio="none">${g}</svg>`;
 }
 function placeShipEl(container, cells, opts = {}) {
   const len = cells.length;
@@ -2702,7 +2925,7 @@ function placeShipEl(container, cells, opts = {}) {
   d.style.left = x0 * 10 + '%'; d.style.top = y0 * 10 + '%';
   d.style.width = (vert ? 10 : len * 10) + '%';
   d.style.height = (vert ? len * 10 : 10) + '%';
-  d.innerHTML = shipSVG(len, vert, opts.wreck);
+  d.innerHTML = shipSVG(len, vert, opts.wreck, opts.type);
   container.appendChild(d);
   return d;
 }
@@ -2710,7 +2933,7 @@ function paintFleet(g, board) {
   g.ships.innerHTML = '';
   board.ships.forEach((s, i) => {
     if (s.cells.length) {
-      const el = placeShipEl(g.ships, s.cells);
+      const el = placeShipEl(g.ships, s.cells, { type: s.id });
       el.dataset.shipIdx = i;
     }
   });
@@ -2731,7 +2954,7 @@ function paintMarkers(g, board, shipsRef) {
   });
 }
 function paintWrecks(g, board) {
-  board.ships.forEach(s => { if (s.sunk && s.cells.length) placeShipEl(g.ships, s.cells, { wreck: true }); });
+  board.ships.forEach(s => { if (s.sunk && s.cells.length) placeShipEl(g.ships, s.cells, { wreck: true, type: s.id }); });
 }
 function paintBattle() {
   if (S.mode === 'online') {
@@ -3178,8 +3401,9 @@ function ghostAt(e) {
   g.style.left = x * 10 + '%'; g.style.top = y * 10 + '%';
   g.style.width = (vert ? 10 : len * 10) + '%';
   g.style.height = (vert ? len * 10 : 10) + '%';
-  if (!g.querySelector('svg') || +g.dataset.len !== len || +g.dataset.v !== +vert) {
-    g.innerHTML = shipSVG(len, vert, false); g.dataset.len = len; g.dataset.v = +vert;
+  const typ = P.board.ships[P.sel].id;
+  if (!g.querySelector('svg') || +g.dataset.len !== len || +g.dataset.v !== +vert || g.dataset.t !== typ) {
+    g.innerHTML = shipSVG(len, vert, false, typ); g.dataset.len = len; g.dataset.v = +vert; g.dataset.t = typ;
   }
   g.classList.toggle('bad', !ok);
 }
@@ -3276,7 +3500,7 @@ function onShipDragMove(e) {
     drag.ghostEl.style.pointerEvents = 'none';
     drag.ghostEl.style.width = (drag.vert ? 10 : len * 10) + '%';
     drag.ghostEl.style.height = (drag.vert ? len * 10 : 10) + '%';
-    drag.ghostEl.innerHTML = shipSVG(len, drag.vert, false);
+    drag.ghostEl.innerHTML = shipSVG(len, drag.vert, false, s.id);
     GRIDS.place.ships.appendChild(drag.ghostEl);
     /* Bateau d'origine devient semi-transparent */
     if (drag.shipEl) drag.shipEl.style.opacity = '.22';
@@ -3448,7 +3672,7 @@ function enterBattle(firstIdx) {
   S.battle = true; S.busy = false;
   S.mirrorReady = false;  /* ★ v3.00 : le miroir est reconstruit à chaque manche */
   if (S.mode === 'online') startHeartbeat();  /* ★ v2.85 : surveillance de la liaison */
-  S.stealthLeft = [5, 5]; S.stealthActive = false; S.stealthSuperActive = false; S.stealthRevealing = false; S.superDroneLeft = [0, 0];  /* ★ v2.86 : charges super gagnées en bonus remises à zéro */
+  S.stealthLeft = [5, 5]; S.stealthActive = false; S.stealthSuperActive = false; S.stealthRevealing = false; S.attenteReloc = false; clearTimeout(S.attenteRelocTimer); S.superDroneLeft = [0, 0];  /* ★ v2.86 : charges super gagnées en bonus remises à zéro */
   S.bigMissileLeft = [2, 2]; S.bigMissileActive = false;
   S.shipsSunkByPlayer = [0, 0];
   S.stealthLockoutTurns = [0, 0];
@@ -5148,6 +5372,7 @@ function stealthScan(cx, cy) {
   const isSuper = S.stealthSuperActive === true;
   S.stealthSuperActive = false;
   S.stealthRevealing = true;
+  S.droneFini = false;  /* ★ v3.07 : séquence du drone en cours */
   const p = currentPlayerIdx();
   S.lastDroneSuper = isSuper;
   /* ★ v2.86 : un scan SUPER consomme d'abord une charge bonus 🛸, sinon
@@ -5373,6 +5598,10 @@ function stealthScan(cx, cy) {
       /* Capture les indices des navires qui ont tiré (pour les déplacer
          après l'explosion du drone). */
       const firingShipIndices = hitBatteries.map(idx => foeBoard.grid[idx]).filter(idx => idx !== null && idx !== undefined);
+      /* ★ v3.07 : en ligne, le défenseur va déplacer ces navires → on attend
+         son message shipRelocated avant de rendre la main (sinon un tir
+         partait sur l'ancienne position). Filet de sécurité : 6 s. */
+      if (S.mode === 'online') debutAttenteRepositionnement();
 
       /* ★ v2.52 : balles + chute + fumée + boom déportés dans
          killDroneSequence — déroulé STRICTEMENT identique en local et en
@@ -5387,7 +5616,8 @@ function stealthScan(cx, cy) {
          fumée + boom + marge), horaires identiques à l'ancien code. */
       setTimeout(() => {
         if (drone.parentNode) drone.remove();
-        S.stealthRevealing = false;
+        S.droneFini = true;  /* ★ v3.07 */
+        if (!S.attenteReloc) S.stealthRevealing = false;
         updateStealthButton();
         updateTurnbar();
       }, 880 + 3320);
@@ -5418,10 +5648,30 @@ function stealthScan(cx, cy) {
 
   /* Le joueur reprend le contrôle pour tirer normalement */
   setTimeout(() => {
-    S.stealthRevealing = false;
+    S.droneFini = true;  /* ★ v3.07 */
+    if (!S.attenteReloc) S.stealthRevealing = false;
     updateStealthButton();
     updateTurnbar();
   }, totalDuration);
+}
+/* ★ v3.07 : attente du repositionnement adverse après un drone abattu
+   (en ligne). Le tir reste bloqué (stealthRevealing) jusqu'au message
+   shipRelocated, ou 6 s au plus (pair ancien, message perdu). */
+function debutAttenteRepositionnement() {
+  S.attenteReloc = true;
+  clearTimeout(S.attenteRelocTimer);
+  S.attenteRelocTimer = setTimeout(finAttenteRepositionnement, 6000);
+}
+function finAttenteRepositionnement() {
+  clearTimeout(S.attenteRelocTimer);
+  if (!S.attenteReloc) return;
+  S.attenteReloc = false;
+  /* Ne rend la main que si la séquence du drone est terminée */
+  if (S.droneFini) {
+    S.stealthRevealing = false;
+    updateStealthButton();
+    updateTurnbar();
+  }
 }
 
 /* Lance un missile visible qui tombe sur la case (cx, cy) */
@@ -6399,8 +6649,10 @@ function onDroneScanReceived(cx, cy, isSuper, mir) {
       });
       paintBattle();
       /* Envoie les nouvelles positions à l'attaquant */
-      if (S.mode === 'online' && relocated.length > 0) {
-        /* ★ v3.00 : la batterie anti-drône suit le navire → antiDrones transmis. */
+      if (S.mode === 'online') {
+        /* ★ v3.00 : la batterie anti-drône suit le navire → antiDrones transmis.
+           ★ v3.07 : envoyé même si aucun navire n'a pu bouger — l'attaquant
+           attend ce message avant de pouvoir retirer. */
         send({ type: 'shipRelocated', ships: relocated, antiDrones: myBoard.antiDrones.slice() });
       }
     }, 500 + 250 + 1500 + 200);
@@ -6531,6 +6783,8 @@ function onDroneShotReceived(numBatteries, batteriesPos) {
    Met à jour notre radar (S.radarB) avec les nouvelles positions du navire. */
 function onShipRelocated(ships, antiDrones) {
   try {
+    /* ★ v3.07 : le déplacement est connu → l'attaquant peut retirer. */
+    finAttenteRepositionnement();
     if (!ships || !ships.length) return;
     ships.forEach(s => {
       if (!S.radarB.ships[s.idx]) return;
@@ -6544,7 +6798,17 @@ function onShipRelocated(ships, antiDrones) {
           delete S.radarB.shots[i];
         }
       }
-      S.radarB.ships[s.idx].cells = s.cells;
+      /* ★ v3.07 BUG FIX : met aussi à jour la GRILLE du miroir. Depuis la
+         v3.00 c'est elle qui résout les tirs (resolveShotOnMirror) : sans
+         ça, la nouvelle position répondait « à l'eau » (navire incoulable)
+         et l'ancienne « touché » (faux impact appliqué chez le défenseur).
+         Même opération que relocateShip() côté défenseur. */
+      unplace(S.radarB, s.idx);
+      s.cells.forEach(c => { S.radarB.grid[xy(c.x, c.y)] = s.idx; });
+      S.radarB.ships[s.idx].cells = s.cells.map(c => ({ x: c.x, y: c.y }));
+      /* ★ v3.07 BUG FIX : dommages remis à zéro comme chez le défenseur
+         (relocateShip : hits = 0) — sinon coulé trop tôt côté attaquant. */
+      S.radarB.ships[s.idx].hits = 0;
     });
     /* ★ v3.00 : la batterie anti-drône suit le navire repositionné — sinon
        le prochain scan verrait une batterie fantôme à l'ancienne position. */
@@ -6731,10 +6995,10 @@ function resetMatch() {
   S.stats = { fires: 0, hits: 0, drones: 0, missiles: 0, detections: 0, bonusPts: 0, dronesGot: 0 };
   S.foeStats = { fires: 0, hits: 0, drones: 0, missiles: 0, detections: 0, bonusPts: 0, dronesGot: 0 };  /* ★ v2.76 : miroir adverse (v2.78 : score du vainqueur ; v2.80 : bonusPts) */
   S.readySent = false; S.oppReady = false; S.battle = false;
-  S.hofPending = null; updateHofButton();  /* ★ v2.73 : plus d'inscription en attente au retour au port */
+  S.hofPending = null; updateHofButton();  /* ★ v2.73 : plus d'inscription en attente au retour à la base */
   S.turn = null; S.busy = false; S.localTurn = 0; P.player = 0;
   S.rematchMe = false; S.rematchOpp = false;
-  S.stealthLeft = [5, 5]; S.stealthActive = false; S.stealthSuperActive = false; S.stealthRevealing = false; S.superDroneLeft = [0, 0];  /* ★ v2.86 : charges super gagnées en bonus remises à zéro */
+  S.stealthLeft = [5, 5]; S.stealthActive = false; S.stealthSuperActive = false; S.stealthRevealing = false; S.attenteReloc = false; clearTimeout(S.attenteRelocTimer); S.superDroneLeft = [0, 0];  /* ★ v2.86 : charges super gagnées en bonus remises à zéro */
   S.bigMissileLeft = [2, 2]; S.bigMissileActive = false;
   S.shipsSunkByPlayer = [0, 0];
   S.stealthLockoutTurns = [0, 0];
