@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.18 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.22 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1084,17 +1084,50 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 
 /* ★ v3.18 : « NAVIRE COULÉ » à côté du navire (animation façon victoire, en petit) */
 .coule-txt{position:absolute; z-index:14; pointer-events:none; white-space:nowrap; --tx:-50%;
-  font-family:"Bebas Neue",sans-serif; font-size:17px; letter-spacing:.08em; line-height:1;
-  color:var(--red); text-shadow:0 0 10px var(--red), 0 0 22px rgba(255,89,100,.6), 0 0 4px #fff;
-  opacity:0; transform:translate(var(--tx),-50%) scale(.05); animation:couleGrow 2.5s .45s ease-out forwards}
+  font-family:"Bebas Neue",sans-serif; font-size:19px; letter-spacing:.08em; line-height:1;
+  color:#ff6b75;
+  -webkit-text-stroke:.6px rgba(20,0,4,.9); paint-order:stroke fill;
+  text-shadow:0 0 1px #000, 0 1px 1px #000, 0 0 6px rgba(255,89,100,.6), 0 0 14px rgba(255,89,100,.35);
+  -webkit-font-smoothing:antialiased;
+  opacity:0; transform:translate(var(--tx),-50%) scale(.05);
+  animation:couleGrow 2.7s .45s cubic-bezier(.2,.8,.3,1) forwards, couleHalo .7s 1.2s ease-in-out 2 alternate}
 .coule-txt.gauche{--tx:-100%; transform-origin:100% 50%}
 .coule-txt.droite{--tx:0%; transform-origin:0 50%}
+/* ★ v3.21 : léger halo flou derrière les lettres (le texte reste net) */
+.coule-txt::before{content:attr(data-txt); position:absolute; inset:0; z-index:-1;
+  color:rgba(255,89,100,.55); -webkit-text-stroke:0; filter:blur(5px); text-shadow:none}
+/* apparition avec petit rebond → pose nette à scale(1) → s'estompe en se floutant */
 @keyframes couleGrow{
-  0%{opacity:0; transform:translate(var(--tx),-50%) scale(.05)}
-  10%{opacity:1; transform:translate(var(--tx),-50%) scale(.15)}
-  55%{opacity:1; transform:translate(var(--tx),-50%) scale(1)}
-  82%{opacity:1; transform:translate(var(--tx),-50%) scale(1.06)}
-  100%{opacity:0; transform:translate(var(--tx),-50%) scale(1.12)}}
+  0%{opacity:0; transform:translate(var(--tx),-50%) scale(.05); filter:blur(3px)}
+  12%{opacity:1; transform:translate(var(--tx),-50%) scale(.5); filter:blur(1px)}
+  30%{opacity:1; transform:translate(var(--tx),-50%) scale(1.12); filter:blur(0)}
+  40%{opacity:1; transform:translate(var(--tx),-50%) scale(.97); filter:none}
+  48%{opacity:1; transform:translate(var(--tx),-50%) scale(1); filter:none}
+  80%{opacity:1; transform:translate(var(--tx),-50%) scale(1); filter:none}
+  100%{opacity:0; transform:translate(var(--tx),-62%) scale(1.06); filter:blur(4px)}}
+/* le halo pulse doucement pendant que le texte est posé */
+@keyframes couleHalo{
+  from{text-shadow:0 0 1px #000, 0 1px 1px #000, 0 0 6px rgba(255,89,100,.6), 0 0 14px rgba(255,89,100,.35)}
+  to{text-shadow:0 0 1px #000, 0 1px 1px #000, 0 0 9px rgba(255,89,100,.85), 0 0 22px rgba(255,89,100,.55)}}
+
+/* ★ v3.22 : NAVIRE COULÉ EN FEU — plus d'anneaux, lueur de braise, éclats bleus */
+.mk.hit.sunk::before{display:none}
+.mk.hit.sunk{background:radial-gradient(circle, rgba(255,140,60,.22) 0%, rgba(255,89,100,.08) 60%, transparent 75%); box-shadow:none}
+.ship.brasier svg{animation:brasier 3.4s ease-in-out infinite}
+@keyframes brasier{
+  0%,100%{filter:drop-shadow(0 0 3px rgba(255,110,40,.85)) brightness(1)}
+  22%{filter:drop-shadow(0 0 7px rgba(255,160,60,.95)) brightness(1.18)}
+  45%{filter:drop-shadow(0 0 4px rgba(255,90,40,.8)) brightness(.95)}
+  64%{filter:drop-shadow(0 0 6px rgba(255,140,50,.9)) brightness(1.1)}
+  70%{filter:drop-shadow(0 0 8px rgba(90,170,255,.95)) brightness(1.12)}
+  76%{filter:drop-shadow(0 0 4px rgba(255,120,40,.85)) brightness(1)}}
+.feu-extra{position:absolute; transform:translate(-50%,-60%); pointer-events:none; z-index:2}
+.feu-extra .fire{width:100%; height:100%; overflow:visible; display:block}
+.feu-extra .fire .fl{transform-origin:50% 90%; animation:feuDanse .55s ease-in-out infinite alternate}
+.feu-extra .fire .fl2{animation-duration:.42s; animation-delay:-.2s}
+.feu-extra .fire .braise{animation:braise 1.6s ease-out infinite}
+.feu-extra.bleue{animation:feuBleu 4.2s ease-in-out infinite}
+@keyframes feuBleu{0%,58%{filter:none}64%,72%{filter:hue-rotate(195deg) saturate(1.5) brightness(1.15)}80%,100%{filter:none}}
 
 /* ---------- RÉTICULE TACTIQUE ---------- */
 .xh svg{width:118%; height:118%; overflow:visible; animation:none}
@@ -1254,7 +1287,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.18</p>
+    <p class="version" id="upd-version">v3.22</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1832,7 +1865,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.18';
+const GAME_VERSION = '3.22';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -2866,8 +2899,9 @@ function hullPath(L, w) {
 /* Palette commune intact / épave */
 function shipColors(wreck) {
   return wreck
-    ? { hull: '#3a2a31', deck: '#4a3038', det: 'rgba(255,120,130,.55)', dk: '#24161b', lt: 'rgba(0,0,0,0)', foam: 'rgba(0,0,0,0)',
-        stroke: 'rgba(255,89,100,.85)', red: 'rgba(255,89,100,.5)', boat: '#5a3a42' }
+    /* ★ v3.22 : épave EN FEU — coque rouge-orangé, braises */
+    ? { hull: '#7a2210', deck: '#b03a16', det: 'rgba(255,196,120,.8)', dk: '#3a0c06', lt: 'rgba(0,0,0,0)', foam: 'rgba(0,0,0,0)',
+        stroke: 'rgba(255,130,60,.95)', red: 'rgba(255,200,90,.7)', boat: '#ffb454' }
     : { hull: '#4b6276', deck: '#647e93', det: '#a9bfd6', dk: '#2b3c4c', lt: '#6cf5b8', foam: 'rgba(210,235,255,.45)',
         stroke: '#9db4c0', red: '#ff5964', boat: '#e8eef5' };
 }
@@ -3021,7 +3055,7 @@ function shipSVG(len, vert, wreck, type) {
    trappes, safrans en X, hydrojet, antenne remorquée, écume + bulles. */
 function subSVG(L, vert, wreck) {
   const C = wreck
-    ? { hull: '#2e1d23', top: '#3e252c', sail: '#4a2a33', det: 'rgba(255,120,130,.55)', foam: 'rgba(0,0,0,0)', stroke: 'rgba(255,89,100,.85)', lt: 'rgba(0,0,0,0)', sonar: '#3a2228', tile: 'rgba(255,120,130,.12)' }
+    ? { hull: '#6e1e0e', top: '#9a3214', sail: '#b8461a', det: 'rgba(255,196,120,.8)', foam: 'rgba(0,0,0,0)', stroke: 'rgba(255,130,60,.95)', lt: 'rgba(0,0,0,0)', sonar: '#4a1408', tile: 'rgba(255,170,90,.18)' }
     : { hull: '#1b2632', top: '#2c3c4c', sail: '#3a4d60', det: '#8fa6bd', foam: 'rgba(210,235,255,.42)', stroke: '#9db4c0', lt: '#6cf5b8', sonar: '#25323f', tile: 'rgba(143,166,189,.13)' };
   const t = 31, b = 69;
   const hull = `M34 50 C44 ${t + 7} 70 ${t} 112 ${t} L${L - 58} ${t} C${L - 20} ${t} ${L - 5} 40 ${L - 5} 50 C${L - 5} 60 ${L - 20} ${b} ${L - 58} ${b} L112 ${b} C70 ${b} 44 ${b - 7} 34 50 Z`;
@@ -3088,7 +3122,9 @@ function paintFleet(g, board) {
   g.ships.innerHTML = '';
   board.ships.forEach((s, i) => {
     if (s.cells.length) {
-      const el = placeShipEl(g.ships, s.cells, { type: s.id });
+      const enFeu = !!s.sunk && g !== GRIDS.place;  /* ★ v3.22 : mes navires coulés brûlent aussi */
+      const el = placeShipEl(g.ships, s.cells, { type: s.id, wreck: enFeu });
+      if (enFeu) embraserNavire(el, s.cells);
       el.dataset.shipIdx = i;
     }
   });
@@ -3109,7 +3145,7 @@ function paintMarkers(g, board, shipsRef) {
   });
 }
 function paintWrecks(g, board) {
-  board.ships.forEach(s => { if (s.sunk && s.cells.length) placeShipEl(g.ships, s.cells, { wreck: true, type: s.id }); });
+  board.ships.forEach(s => { if (s.sunk && s.cells.length) embraserNavire(placeShipEl(g.ships, s.cells, { wreck: true, type: s.id }), s.cells); });  /* ★ v3.22 */
 }
 function paintBattle() {
   if (S.mode === 'online') {
@@ -3215,8 +3251,33 @@ function couleFx(g, cells, nom) {
   t.className = 'coule-txt ' + cote;
   t.style.left = px + '%'; t.style.top = py + '%';
   t.textContent = nom + ' COULÉ';
+  t.dataset.txt = t.textContent;  /* ★ v3.21 : copie floutée pour le halo */
   g.fx.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), 3250);
+}
+
+/* ★ v3.22 : NAVIRE COULÉ = BRASIER. 1 à 3 flammes de plus, posées « au
+   hasard » mais toujours au même endroit pour ce navire (graine = ses
+   cases), parfois décentrées ; une flamme vire au bleu de temps en temps. */
+function embraserNavire(el, cells) {
+  if (!el || !cells || !cells.length) return;
+  el.classList.add('brasier');
+  const len = cells.length, vert = len > 1 && cells[0].x === cells[1].x;
+  let graine = cells.reduce((a, c) => (a * 31 + c.x * 7 + c.y * 13 + 11) % 2147483647, 97);
+  const alea = () => (graine = (graine * 48271) % 2147483647) / 2147483647;
+  const n = 1 + Math.floor(alea() * 3);              /* 1, 2 ou 3 flammes */
+  for (let k = 0; k < n; k++) {
+    const f = document.createElement('div');
+    f.className = 'feu-extra' + (k === 0 && n > 1 ? ' bleue' : '');
+    const le = .08 + alea() * .84;                   /* position le long du navire */
+    const tr = .5 + (alea() - .5) * .5;              /* décalage en travers (décentré) */
+    const t = .55 + alea() * .35;                    /* taille ≈ 0,55 à 0,9 case */
+    if (vert) { f.style.left = (tr * 100) + '%'; f.style.top = (le * 100) + '%'; f.style.width = (t * 100) + '%'; f.style.height = (t * 100 / len) + '%'; }
+    else { f.style.left = (le * 100) + '%'; f.style.top = (tr * 100) + '%'; f.style.width = (t * 100 / len) + '%'; f.style.height = (t * 100) + '%'; }
+    f.style.animationDelay = (-alea() * 4).toFixed(2) + 's';
+    f.innerHTML = svgFeu();
+    el.appendChild(f);
+  }
 }
 
 /* ---------- Réticule ---------- */
