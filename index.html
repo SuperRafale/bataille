@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.14 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.17 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1059,6 +1059,10 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 .mk.hit{background:radial-gradient(circle, rgba(255,140,60,.28) 0%, rgba(255,89,100,.16) 45%, rgba(255,89,100,.06) 70%);
   box-shadow:inset 0 0 0 1px rgba(255,89,100,.35)}
 .mk.hit.sunk{background:radial-gradient(circle, rgba(60,20,25,.55) 0%, rgba(255,89,100,.2) 60%, rgba(255,89,100,.1) 100%)}
+/* ★ v3.16 : cercle rouge autour de chaque case qui brûle (touchée) */
+.mk.hit::before{content:""; position:absolute; inset:7%; border-radius:50%; pointer-events:none;
+  border:2px solid rgba(255,89,100,.9); box-shadow:0 0 6px rgba(255,89,100,.55), inset 0 0 4px rgba(255,89,100,.35)}
+.mk.hit.sunk::before{border-color:rgba(255,89,100,.6); box-shadow:0 0 4px rgba(255,89,100,.35)}
 .mk .fire{width:78%; height:78%; overflow:visible}
 .mk .fire .fl{transform-origin:50% 90%; animation:feuDanse .55s ease-in-out infinite alternate}
 .mk .fire .fl2{animation-duration:.42s; animation-delay:-.2s}
@@ -1154,10 +1158,10 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 /* ---------- ICÔNES DE BONUS (badge hexagonal) ---------- */
 .bico{width:92%; height:92%; display:block; overflow:visible; flex:none}
 /* bonus sur la grille : l'icône déborde de sa case (lisible d'un coup d'œil) */
-.bmark .bico{width:100%; height:100%}
+.bmark .bico{width:78%; height:78%}
 .bmark{z-index:6}
 /* bonus encaissé / repéré : très gros, au-dessus des cases voisines */
-.bfx .bico, .fx .bmark.spotted .bico{width:140%; height:140%}
+.bfx .bico, .fx .bmark.spotted .bico{width:75%; height:75%}
 /* pop plus sobre (avant : ×1,7 au pic) */
 .bfx{animation-name:bfxPopV308}
 @keyframes bfxPopV308{0%{transform:scale(.3); opacity:0}18%{transform:scale(1.18); opacity:1}70%{transform:scale(1); opacity:1}100%{transform:scale(1); opacity:0}}
@@ -1236,7 +1240,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.14</p>
+    <p class="version" id="upd-version">v3.17</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1814,7 +1818,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.14';
+const GAME_VERSION = '3.17';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -2171,38 +2175,41 @@ function bonusAt(board, idx) {
 function awardBonus(p, type, gx, gy) {
   const def = BONUS_DEF.find(d => d.type === type);
   if (!def) return;
+  /* ★ v3.16 : le journal dit QUI reçoit le bonus (vous / l'ordinateur / joueur N) */
+  const qui = S.mode === 'local' ? (S.solo ? (p === 0 ? 'VOUS' : 'ORDINATEUR') : 'JOUEUR ' + (p + 1)) : 'VOUS';
+  const journal = m => logMsg(m.replace('</b> — ', '</b> — <b>' + qui + '</b> · '));
   if (S.mode === 'online') S.stats.bonusPts = (S.stats.bonusPts || 0) + 50;
   else if (S.pstats) S.pstats[p].bonusPts = (S.pstats[p].bonusPts || 0) + 50;
   if (type === 'missile') {
     S.bigMissileLeft[p] = (S.bigMissileLeft[p] || 0) + 1;
     if (p === currentPlayerIdx()) { updateBigMissileButton(); flashButton('btn-bigmissile'); }
-    logMsg('<b style="color:var(--red)">BONUS 🚀 DÉCOUVERT</b> — +1 MISSILE STRATUS · +50 PTS');
+    journal('<b style="color:var(--red)">BONUS 🚀 DÉCOUVERT</b> — +1 MISSILE STRATUS · +50 PTS');
   } else if (type === 'drone') {
     addDronesGot(p, 1);
     const before = S.stealthLeft[p] || 0;
     S.stealthLeft[p] = before + 1;
     if (S.stealthLeft[p] >= 7 && before < 7) {
-      logMsg('<b style="color:var(--red)">SUPER DRONE DÉBLOQUÉ</b> — 7 drones en stock : scan 5×5');
+      journal('<b style="color:var(--red)">SUPER DRONE DÉBLOQUÉ</b> — 7 drones en stock : scan 5×5');
       if (p === currentPlayerIdx()) flashButton('btn-superdrone');
     }
     if (p === currentPlayerIdx()) updateStealthButton();
-    logMsg('<b style="color:var(--amber)">BONUS ' + droneIconSVG('drone') + ' DÉCOUVERT</b> — +1 DRONE FURTIF · +50 PTS');
+    journal('<b style="color:var(--amber)">BONUS ' + droneIconSVG('drone') + ' DÉCOUVERT</b> — +1 DRONE FURTIF · +50 PTS');
     if (p === currentPlayerIdx()) flashButton('btn-stealth');
   } else if (type === 'superdrone') {
     if (dronesGot(p) >= 8) {
       /* ★ v2.95 : 8 drones obtenus ou plus — la charge n'est PAS versée */
-      logMsg('<b style="color:var(--dim)">BONUS ' + droneIconSVG('super') + ' REFUSÉ</b> — 8 drones déjà obtenus · +50 PTS quand même');
+      journal('<b style="color:var(--dim)">BONUS ' + droneIconSVG('super') + ' REFUSÉ</b> — 8 drones déjà obtenus · +50 PTS quand même');
     } else {
       /* ★ v2.86 : +1 SUPER DRONE — charge dédiée (scan 5×5 immédiat), même
          quand le stock de drones simples est sous le seuil de 7. */
       S.superDroneLeft[p] = (S.superDroneLeft[p] || 0) + 1;
       if (p === currentPlayerIdx()) { updateStealthButton(); flashButton('btn-superdrone'); }
-      logMsg('<b style="color:var(--red)">BONUS ' + droneIconSVG('super') + ' DÉCOUVERT</b> — +1 SUPER DRONE · +50 PTS');
+      journal('<b style="color:var(--red)">BONUS ' + droneIconSVG('super') + ' DÉCOUVERT</b> — +1 SUPER DRONE · +50 PTS');
     }
   } else if (type === 'points') {
     if (S.mode === 'online') S.stats.bonusPts = (S.stats.bonusPts || 0) + 200;
     else if (S.pstats) S.pstats[p].bonusPts = (S.pstats[p].bonusPts || 0) + 200;
-    logMsg('<b style="color:#6cf5b8">BONUS 💎 DÉCOUVERT</b> — +250 POINTS (200 + 50)');
+    journal('<b style="color:#6cf5b8">BONUS 💎 DÉCOUVERT</b> — +250 POINTS (200 + 50)');
   }
   if (gx != null && gy != null) ptsFx(GRIDS.radar, gx, gy, type === 'points' ? '+250' : '+50', type === 'points' ? '' : 'amber');
   Sound.ready(); vib([40, 60, 40, 60, 120]);
