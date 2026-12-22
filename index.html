@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.13 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.14 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1171,6 +1171,12 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
 
 /* Anciennes explosions remplacées par explosionFx / gerbeFx (★ v3.08) */
 .boom, .boom-particle, .big-boom, .big-boom-particle, .splash{display:none !important}
+/* ★ v3.14 : choix du niveau de l'ordinateur */
+.niveaux-ia{grid-column:1 / -1; display:flex; gap:6px; margin-top:8px; width:100%}
+.niveaux-ia button{flex:1; font-family:"Bebas Neue",sans-serif; letter-spacing:.12em; font-size:15px; padding:7px 4px;
+  background:transparent; color:var(--dim); border:1px solid var(--line2); cursor:pointer}
+.niveaux-ia button.on{color:var(--ink); background:var(--phos); border-color:var(--phos); box-shadow:0 0 12px rgba(108,245,184,.5)}
+#style-solo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1230,7 +1236,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.13</p>
+    <p class="version" id="upd-version">v3.14</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1597,11 +1603,17 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <h2>STYLE DE PARTIE</h2>
       <p class="sub">CHOISISSEZ VOTRE LIAISON</p>
       <div class="mode-cards">
-        <button class="mode-card" id="style-local">
-          <div class="mode-card-icon">📱</div>
-          <div class="mode-card-name">LOCAL</div>
-          <div class="mode-card-desc">Deux joueurs sur cet appareil. La main passe d'un joueur à l'autre, tour à tour.</div>
-        </button>
+        <!-- ★ v3.14 : MODE SOLO contre l'ordinateur (remplace LOCAL à deux) -->
+        <div class="mode-card" id="style-solo" role="button" tabindex="0">
+          <div class="mode-card-icon">🤖</div>
+          <div class="mode-card-name">SOLO</div>
+          <div class="mode-card-desc">Affrontez l'ordinateur sur cet appareil. Choisissez son niveau.</div>
+          <div class="niveaux-ia">
+            <button type="button" data-niveau="facile">FACILE</button>
+            <button type="button" data-niveau="normal">NORMAL</button>
+            <button type="button" data-niveau="difficile">DIFFICILE</button>
+          </div>
+        </div>
         <button class="mode-card" id="style-internet">
           <div class="mode-card-icon">🌐</div>
           <div class="mode-card-name">INTERNET</div>
@@ -1802,7 +1814,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.13';
+const GAME_VERSION = '3.14';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -3094,6 +3106,8 @@ function paintBattle() {
     paintBonusMarks(GRIDS.mine, S.boards[p], false);   /* ★ v2.80 : MES marques de bonus */
     GRIDS.radar.ships.innerHTML = '';
     paintWrecks(GRIDS.radar, S.boards[foe]);
+    /* ★ v3.14 : SOLO — l'ordinateur vise VOTRE flotte : vous la voyez entière */
+    if (S.solo && p === 1) paintFleet(GRIDS.radar, S.boards[0]);
     paintMarkers(GRIDS.radar, S.boards[foe], S.boards[foe].ships);
     paintBonusMarks(GRIDS.radar, S.boards[foe], true); /* ★ v2.80 : bonus DÉCOUVERTS seulement */
   }
@@ -3424,6 +3438,292 @@ function apresEffets(g, minMs, cb) {
   };
   setTimeout(fini, 120);
 }
+
+/* ================================================================
+   ★ v3.14 · MODE SOLO — L'ORDINATEUR (joueur 2)
+   Il réutilise le moteur LOCAL : il appelle tryFire() exactement comme
+   un joueur (tir, drone, missile Stratus) — mêmes règles, mêmes effets.
+   Il ne lit QUE ce qu'un joueur verrait : ses tirs (touché / à l'eau /
+   coulé), ce que ses drones ont révélé, et les flottes restantes.
+   ================================================================ */
+const IA = {
+  connus: new Set(),     /* cases de navire révélées par ses drones */
+  peche: new Set(),      /* bateaux de pêche repérés (à éviter) */
+  bonusVus: new Set(),   /* bonus repérés au drone (cibles intéressantes) */
+  zonesBatterie: [],     /* centres où son drone a été abattu (à éviter) */
+  tours: 0,
+  timer: null,
+  reset() {
+    this.connus = new Set(); this.peche = new Set(); this.bonusVus = new Set();
+    this.zonesBatterie = []; this.tours = 0; clearTimeout(this.timer);
+  },
+};
+const NIVEAUX_IA = {
+  facile:    { nom: 'FACILE',    drone: .06, stratus: .08, reflexion: 1100 },
+  normal:    { nom: 'NORMAL',    drone: .22, stratus: .22, reflexion: 950 },
+  difficile: { nom: 'DIFFICILE', drone: .32, stratus: .55, reflexion: 800 },
+};
+function niveauIA() { return NIVEAUX_IA[S.niveauIA] || NIVEAUX_IA.normal; }
+
+/* ---------- Préparation de la flotte de l'ordinateur ---------- */
+function iaPrepareFlotte() {
+  const b = S.boards[1];
+  randomFleet(b);
+  /* batteries anti-drones : 2e case du croiseur et de la frégate (règle du placement) */
+  b.antiDrones = [1, 2].map(i => b.ships[i] && b.ships[i].cells[1]).filter(Boolean).map(c => xy(c.x, c.y));
+  if (S.gameMode === 'classic') b.bonus = rollBonuses(b);
+  if (S.gameMode === 'fishermen') {
+    /* même générateur que pour un joueur, appliqué au plateau de l'ordinateur */
+    const sauveB = P.board, sauveJ = P.player;
+    P.board = b; P.player = 1;
+    try { spawnFishingBoatsForCurrentPlayer(); } finally { P.board = sauveB; P.player = sauveJ; }
+  }
+}
+
+/* ---------- Connaissances (uniquement ce qu'un joueur verrait) ---------- */
+const iaPlateau = () => S.boards[0];
+function iaLibre(i) {
+  const b = iaPlateau();
+  return !b.shots[i] && !IA.peche.has(i);
+}
+function iaTouchesActives() {
+  const b = iaPlateau(), res = [];
+  for (let i = 0; i < 100; i++) {
+    const sh = b.shots[i];
+    if (sh && sh.hit && sh.ship != null && b.ships[sh.ship] && !b.ships[sh.ship].sunk) res.push(i);
+  }
+  return res;
+}
+function iaLongueursRestantes() {
+  return iaPlateau().ships.filter(s => !s.sunk).map(s => s.len);
+}
+/* Carte de densité : nombre de positions possibles des navires restants
+   passant par chaque case (méthode classique de la bataille navale). */
+function iaDensite() {
+  const b = iaPlateau(), d = new Array(100).fill(0);
+  const bloque = i => {
+    const sh = b.shots[i];
+    if (IA.peche.has(i)) return true;
+    if (!sh) return false;
+    if (!sh.hit) return true;                       /* à l'eau */
+    return sh.ship == null || (b.ships[sh.ship] && b.ships[sh.ship].sunk);  /* coulé */
+  };
+  iaLongueursRestantes().forEach(L => {
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) {
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        if (x + dx * (L - 1) > 9 || y + dy * (L - 1) > 9) continue;
+        let ok = true;
+        for (let k = 0; k < L && ok; k++) if (bloque(xy(x + dx * k, y + dy * k))) ok = false;
+        if (!ok) continue;
+        for (let k = 0; k < L; k++) d[xy(x + dx * k, y + dy * k)]++;
+      }
+    }
+  });
+  IA.connus.forEach(i => { if (!b.shots[i]) d[i] += 40; });
+  for (let i = 0; i < 100; i++) if (!iaLibre(i)) d[i] = 0;
+  return d;
+}
+const auHasard = arr => arr[rnd(arr.length)];
+function meilleures(cands, score) {
+  let best = -Infinity, res = [];
+  cands.forEach(c => { const s = score(c); if (s > best) { best = s; res = [c]; } else if (s === best) res.push(c); });
+  return res;
+}
+
+/* ---------- Choix d'une case pour un tir simple ---------- */
+function iaChoisitCase() {
+  const niv = S.niveauIA, libres = [];
+  for (let i = 0; i < 100; i++) if (iaLibre(i)) libres.push(i);
+  if (!libres.length) return null;
+  const dens = iaDensite();
+  /* 1) MODE CHASSE : finir un navire touché */
+  const touches = iaTouchesActives();
+  if (touches.length && niv !== 'facile' || (touches.length && Math.random() < .5)) {
+    const set = new Set(touches), prio = [], voisins = [];
+    touches.forEach(h => {
+      const x = h % 10, y = (h / 10) | 0;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || nx > 9 || ny < 0 || ny > 9) return;
+        const n = xy(nx, ny);
+        /* deux touchés alignés → on prolonge la ligne */
+        const ax = x - dx, ay = y - dy;
+        if (ax >= 0 && ax <= 9 && ay >= 0 && ay <= 9 && set.has(xy(ax, ay))) {
+          let k = 1;
+          while (true) {
+            const px = x + dx * k, py = y + dy * k;
+            if (px < 0 || px > 9 || py < 0 || py > 9) break;
+            const p = xy(px, py);
+            if (set.has(p)) { k++; continue; }
+            if (iaLibre(p)) prio.push(p);
+            break;
+          }
+        }
+        if (iaLibre(n)) voisins.push(n);
+      });
+    });
+    const cands = prio.length ? prio : voisins;
+    if (cands.length) return niv === 'difficile' ? auHasard(meilleures(cands, i => dens[i])) : auHasard(cands);
+  }
+  /* 2) cases de navire révélées par un drone */
+  const reveles = [...IA.connus].filter(i => iaLibre(i));
+  if (reveles.length && niv !== 'facile') return auHasard(reveles);
+  /* 3) bonus repérés (récompense) — niveau difficile */
+  const bonus = [...IA.bonusVus].filter(i => iaLibre(i));
+  if (bonus.length && niv === 'difficile' && Math.random() < .6) return auHasard(bonus);
+  /* 4) RECHERCHE */
+  if (niv === 'facile') return auHasard(libres);
+  if (niv === 'normal') {
+    const damier = libres.filter(i => ((i % 10) + ((i / 10) | 0)) % 2 === 0);
+    return auHasard(damier.length && Math.random() < .75 ? damier : libres);
+  }
+  /* difficile : case la plus probable, en damier selon le plus petit navire restant */
+  const pas = Math.min(...iaLongueursRestantes(), 2);
+  const damier = libres.filter(i => ((i % 10) + ((i / 10) | 0)) % pas === 0);
+  return auHasard(meilleures(damier.length ? damier : libres, i => dens[i]));
+}
+
+/* ---------- Choix d'un centre 3×3 (Stratus / Death) ---------- */
+function iaChoisitCentre3x3() {
+  const dens = iaDensite();
+  let best = -1, res = [];
+  for (let cy = 1; cy <= 8; cy++) for (let cx = 1; cx <= 8; cx++) {
+    let s = 0, libres = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const i = xy(cx + dx, cy + dy);
+      if (iaLibre(i)) { s += dens[i]; libres++; }
+      else if (IA.peche.has(i)) s -= 999;   /* jamais sur un bateau de pêche connu */
+    }
+    if (!libres) continue;
+    if (s > best) { best = s; res = [{ x: cx, y: cy, s }]; } else if (s === best) res.push({ x: cx, y: cy, s });
+  }
+  if (!res.length) return null;
+  if (S.niveauIA === 'facile') {
+    const tout = [];
+    for (let cy = 1; cy <= 8; cy++) for (let cx = 1; cx <= 8; cx++) tout.push({ x: cx, y: cy, s: 0 });
+    return auHasard(tout);
+  }
+  return auHasard(res);
+}
+
+/* ---------- Choix d'un centre de drone (croix) ---------- */
+function iaChoisitCentreDrone() {
+  const dens = iaDensite(), cands = [];
+  for (let cy = 0; cy <= 9; cy++) for (let cx = 0; cx <= 9; cx++) {
+    if (IA.zonesBatterie.some(z => Math.max(Math.abs(z.x - cx), Math.abs(z.y - cy)) <= 2)) continue;
+    let s = 0;
+    [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+      const x = cx + dx, y = cy + dy;
+      if (x >= 0 && x <= 9 && y >= 0 && y <= 9 && iaLibre(xy(x, y))) s += dens[xy(x, y)] + 1;
+    });
+    cands.push({ x: cx, y: cy, s });
+  }
+  if (!cands.length) return null;
+  if (S.niveauIA === 'facile') return auHasard(cands);
+  return auHasard(meilleures(cands, c => c.s));
+}
+/* Ce que le drone a révélé (mêmes règles que stealthScan) */
+function iaApprendDuDrone(cx, cy) {
+  const b = iaPlateau();
+  const zone = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]]
+    .map(([dx, dy]) => ({ x: cx + dx, y: cy + dy }))
+    .filter(c => c.x >= 0 && c.x <= 9 && c.y >= 0 && c.y <= 9).map(c => xy(c.x, c.y));
+  const abattu = (b.antiDrones || []).some(idx => {
+    if (!zone.includes(idx)) return false;
+    if (Math.max(Math.abs((idx % 10) - cx), Math.abs(((idx / 10) | 0) - cy)) > 1) return false;
+    const si = b.grid[idx];
+    return si === null || si === undefined || !(b.ships[si] && b.ships[si].sunk);
+  });
+  if (abattu) { IA.zonesBatterie.push({ x: cx, y: cy }); return; }
+  const peche = (S.localFishingBoats && S.localFishingBoats[0]) || [];
+  zone.forEach(i => {
+    if (b.grid[i] !== null && b.grid[i] !== undefined) IA.connus.add(i);
+    if (peche.includes(i)) IA.peche.add(i);
+    if ((b.bonus || []).some(bo => bo.idx === i && !bo.found)) IA.bonusVus.add(i);
+  });
+}
+
+/* ---------- Déroulement du tour de l'ordinateur ---------- */
+function iaSiSonTour() {
+  clearTimeout(IA.timer);
+  if (!S.solo || !S.battle || S.localTurn !== 1) return;
+  IA.timer = setTimeout(iaJoue, niveauIA().reflexion);
+}
+/* Agit « comme un joueur » : passe par tryFire avec le bon mode armé */
+function iaAgit(x, y) {
+  S.iaAgit = true;
+  try { tryFire(x, y); } finally { S.iaAgit = false; }
+}
+function iaAttendLibre(cb, essais) {
+  essais = essais || 0;
+  if (!S.battle || S.localTurn !== 1) return;
+  if ((S.stealthRevealing || S.busy || S.attenteReloc) && essais < 80) { setTimeout(() => iaAttendLibre(cb, essais + 1), 120); return; }
+  cb();
+}
+function iaTirSimple() {
+  if (!S.battle || S.localTurn !== 1) return;
+  S.stealthActive = false; S.stealthSuperActive = false; S.bigMissileActive = false;
+  const i = iaChoisitCase();
+  if (i == null) return;
+  iaAgit(i % 10, (i / 10) | 0);
+  /* filet : si rien n'est parti (case refusée), on retente une case au hasard */
+  setTimeout(() => {
+    if (S.battle && S.localTurn === 1 && !S.busy && !S.stealthRevealing) {
+      const libres = []; for (let k = 0; k < 100; k++) if (!iaPlateau().shots[k]) libres.push(k);
+      if (libres.length) { const r = auHasard(libres); iaAgit(r % 10, (r / 10) | 0); }
+    }
+  }, 400);
+}
+function iaJoue() {
+  if (!S.solo || !S.battle || S.localTurn !== 1) return;
+  if (S.busy || S.stealthRevealing) { IA.timer = setTimeout(iaJoue, 200); return; }
+  IA.tours++;
+  const niv = niveauIA(), p = 1;
+  /* Mode Death : chaque tir est une frappe 3×3 */
+  if (S.gameMode === 'death') {
+    const c = iaChoisitCentre3x3();
+    if (c) iaAgit(c.x, c.y);
+    return;
+  }
+  const enChasse = iaTouchesActives().length > 0;
+  /* MISSILE STRATUS */
+  if (!enChasse && (S.bigMissileLeft[p] || 0) > 0 && IA.tours >= 3 && Math.random() < niv.stratus) {
+    const c = iaChoisitCentre3x3();
+    const dens = iaDensite(), max = Math.max(...dens) || 1;
+    if (c && (S.niveauIA !== 'difficile' || c.s >= max * 3.2)) {
+      S.bigMissileActive = true; updateBigMissileButton();
+      iaAgit(c.x, c.y);
+      return;
+    }
+  }
+  /* DRONE : repérage, puis tir simple dans le même tour */
+  if (!enChasse && (S.stealthLeft[p] || 0) > 0 && IA.tours >= 2 && !(S.stealthLockoutTurns && S.stealthLockoutTurns[p] > 0) && Math.random() < niv.drone) {
+    const c = iaChoisitCentreDrone();
+    if (c) {
+      S.stealthActive = true; S.stealthSuperActive = false; updateStealthButton();
+      iaAgit(c.x, c.y);
+      if (S.stealthRevealing) {
+        iaApprendDuDrone(c.x, c.y);
+        iaAttendLibre(() => setTimeout(iaTirSimple, 500));
+        return;
+      }
+      S.stealthActive = false; updateStealthButton();
+    }
+  }
+  iaTirSimple();
+}
+/* Lancement d'une partie SOLO */
+function startSoloGame(niveau) {
+  Sound.tap(); Sound.unlock();
+  S.mode = 'local'; S.role = null; S.code = '----';
+  cleanupNet(); resetMatch();
+  S.solo = true; S.niveauIA = niveau || S.niveauIA || 'normal';
+  try { localStorage.setItem('sr_niveau_ia', S.niveauIA); } catch (e) {}
+  IA.reset();
+  P.player = 0;
+  enterPlacement();
+}
+
 /* ================= EFFETS VISUELS ================= */
 function addWave(g, x, y, color, dbl) {
   const w = document.createElement('div');
@@ -3524,6 +3824,10 @@ function playerTag(n) {
   return `<b style="color:${color}">Joueur ${n}</b>`;
 }
 function logMsg(html) {
+  /* ★ v3.14 : SOLO — « Joueur 1 » = vous, « Joueur 2 » = l'ordinateur */
+  if (S.solo && typeof html === 'string') html = html
+    .replace(/Joueur 1/g, 'Vous').replace(/JOUEUR 1/g, 'VOUS')
+    .replace(/Joueur 2/g, 'Ordinateur').replace(/JOUEUR 2/g, 'ORDINATEUR');
   const li = document.createElement('li');
   li.innerHTML = html;
   const log = $('#log');
@@ -3531,6 +3835,7 @@ function logMsg(html) {
   while (log.children.length > 8) log.lastChild.remove();
 }
 function setStatus(txt, live) {
+  if (S.solo && txt === 'LOCAL') txt = 'SOLO';  /* ★ v3.14 */
   $('#hstat-t').textContent = txt;
   $('#hstat').classList.toggle('live', !!live);
 }
@@ -3596,6 +3901,12 @@ function updateTurnbar() {
       fblMeTxt.textContent = 'Joueur 2';
       fblMeSub.textContent = specialMsg || 'A vous de jouer';
       fblMe.classList.add('active');
+    }
+    /* ★ v3.14 : SOLO */
+    if (S.solo) {
+      fblFoeTxt.textContent = 'Vous';
+      fblMeTxt.textContent = 'Ordinateur · ' + niveauIA().nom;
+      if (p === 1) fblMeSub.textContent = S.stealthRevealing ? 'Drone en approche…' : 'Vise votre flotte…';
     }
   } else {
     /* Mode online */
@@ -4099,6 +4410,7 @@ function onShipDragEnd(e) {
 /* ================= BATAILLE ================= */
 function isMyTurn() {
   if (!S.battle || S.busy) return false;
+  if (S.solo && S.localTurn === 1 && !S.iaAgit) return false;  /* ★ v3.14 */
   if (S.stealthRevealing) return false; /* bloqué pendant la révélation furtive */
   if (S.bigMissileActive && !S.busy) return true; /* peut tirer pendant gros missile */
   /* En mode local, l'appareil a été passé au bon joueur via handoff()
@@ -7374,9 +7686,12 @@ function endGame(win, why) {
 function endGameLocal(winner) {
   S.battle = false; S.busy = false; removeCrosshair();
   const v = $('#end-verdict');
-  v.textContent = `JOUEUR ${winner + 1} L'EMPORTE`;
-  v.className = 'win';
-  $('#end-sub').textContent = 'Flotte adverse envoyée par le fond. La salle des machines applaudit.';
+  v.textContent = S.solo ? (winner === 0 ? 'VICTOIRE' : 'DÉFAITE') : `JOUEUR ${winner + 1} L'EMPORTE`;
+  v.className = S.solo && winner === 1 ? 'lose' : 'win';
+  clearTimeout(IA.timer);  /* ★ v3.14 */
+  $('#end-sub').textContent = S.solo && winner === 1
+    ? 'L\'ordinateur a coulé votre flotte (niveau ' + niveauIA().nom + '). Revanche ?'
+    : 'Flotte adverse envoyée par le fond. La salle des machines applaudit.';
   /* ★ v2.66 : le SCORE remplace les statistiques détaillées (tirs / précision).
      Classique uniquement — Pleine mer / Death : rien.
      ★ v2.77 : le VAINQUEUR reçoit +500 (passé via `win` à computeScore).
@@ -7385,7 +7700,7 @@ function endGameLocal(winner) {
   const ws = S.pstats[winner];
   const winScore = computeScore({ sunk: S.boards[1 - winner].ships.filter(sh => sh.sunk).length, fires: ws.fires, drones: ws.drones || 0, missiles: ws.missiles || 0, detections: ws.detections || 0, sinks: sinksOf(S.boards[1 - winner]), win: true, bonus: ws.bonusPts || 0 });
   $('#end-stats').innerHTML = S.gameMode !== 'classic' ? '' :
-    `<div class="sc-win"><b>${winScore}</b><span>JOUEUR ${winner + 1} · SCORE · DONT +500 VICTOIRE${(ws.bonusPts || 0) > 0 ? ' · +' + ws.bonusPts + ' BONUS' : ''}</span></div>`;
+    `<div class="sc-win"><b>${winScore}</b><span>${S.solo ? (winner === 0 ? 'VOUS' : 'ORDINATEUR') : 'JOUEUR ' + (winner + 1)} · SCORE · DONT +500 VICTOIRE${(ws.bonusPts || 0) > 0 ? ' · +' + ws.bonusPts + ' BONUS' : ''}</span></div>`;
   /* ★ v2.74 : carrière — en local, la partie et le record Classique (meilleur
      des deux joueurs) sont comptés ; pas de victoire attribuable à l'appareil.
      ★ v2.78 : le record suit le score du VAINQUEUR (le seul désormais affiché). */
@@ -7394,20 +7709,22 @@ function endGameLocal(winner) {
   } else {
     updateCareer({ win: false, classic: false, score: 0 });
   }
-  Sound.win(); vib([60, 60, 60, 60, 180]);
+  if (S.solo && winner === 1) Sound.lose(); else Sound.win();
+  vib([60, 60, 60, 60, 180]);
   /* ★ Brouillage + VICTOIRE qui grandit, reste jusqu'au clic */
   const sunkCount = S.boards[1 - winner].ships.filter(s => s.sunk).length;
   /* ★ v2.59 : le grand texte nomme le VAINQUEUR — en À DEUX, le perdant ne
      doit plus voir un simple « VICTOIRE » qui semblait lui être adressé. */
-  showVictoryScreen('JOUEUR ' + (winner + 1) + '\nL\'EMPORTE', false, () => {
+  showVictoryScreen(S.solo ? (winner === 0 ? 'VICTOIRE' : 'DÉFAITE') : 'JOUEUR ' + (winner + 1) + '\nL\'EMPORTE', S.solo && winner === 1, () => {
     showScreen('scr-end');
-    setStatus('LOCAL', false);
+    setStatus(S.solo ? 'SOLO' : 'LOCAL', false);
     $('#end-hof-status').innerHTML = '';
     S.hofSubmitted = false;
     /* ★ v2.65 : le Hall of Fame ne concerne que le mode CLASSIQUE.
        ★ v2.73 : la page d'édition du nom n'arrive plus TOUTE SEULE — le
        résultat est mémorisé et le bouton INSCRIRE MON SCORE attend un clic. */
-    if (S.gameMode === 'classic') S.hofPending = {
+    /* ★ v3.14 : pas de Hall of Fame contre l'ordinateur */
+    if (S.gameMode === 'classic' && !S.solo) S.hofPending = {
       win: true,
       sunk: sunkCount,
       fires: ws.fires,
@@ -7495,6 +7812,12 @@ function updateHofButton() {
 /* ================= PASSE-À-DEUX (mode local) ================= */
 let hoCb = null;
 function handoff(title, sub, cb) {
+  /* ★ v3.14 : SOLO — pas de passage d'appareil, la main tourne seule */
+  if (S.solo && S.battle) {
+    hoCb = null;
+    setTimeout(() => { if (cb) cb(); iaSiSonTour(); }, 200);
+    return;
+  }
   $('#ho-t').textContent = title;
   $('#ho-s').innerHTML = sub;
   hoCb = cb;
@@ -7913,7 +8236,7 @@ async function startOnlineHost() {
     const ok = await ensureSdk();
     if (!ok) { toast('Module réseau indisponible — vérifiez la connexion', 'bad', 3600); return; }
   }
-  S.mode = 'online'; S.role = 'host';
+  S.mode = 'online'; S.role = 'host'; S.solo = false;
   S.code = genCode();
   cleanupNet(); resetMatch();
   const token = ++S.netToken;
@@ -7968,7 +8291,7 @@ $('#btn-connect').addEventListener('click', async () => {
     const ok = await ensureSdk();
     if (!ok) { toast('Module réseau indisponible — vérifiez la connexion', 'bad', 3600); return; }
   }
-  S.mode = 'online'; S.role = 'guest'; S.code = code;
+  S.mode = 'online'; S.role = 'guest'; S.code = code; S.solo = false;
   cleanupNet(); resetMatch();
   const token = ++S.netToken;
   const bc = $('#btn-connect'); bc.disabled = true; bc.textContent = '…';
@@ -8050,13 +8373,17 @@ document.querySelectorAll('.mode-card[data-mode]').forEach(card => {
 /* ★ v2.90 : écran de choix du style de partie (scr-style).
    « LOCAL » → ancien flux « À DEUX SUR CET APPAREIL » (extrait en fonction).
    « INTERNET » → démarre l'hôte en ligne (startOnlineHost). */
-function startLocalGame() {
-  Sound.tap(); Sound.unlock();
-  S.mode = 'local'; S.role = null; S.code = '----';
-  cleanupNet(); resetMatch();
-  handoff('À DEUX SUR CET APPAREIL', 'LE JOUEUR 1 PRÉPARE SA FLOTTE<br>L\'autre joueur : yeux sur l\'horizon.', () => enterPlacement());
-}
-$('#style-local').addEventListener('click', startLocalGame);
+/* ★ v3.14 : le mode LOCAL à deux est remplacé par le mode SOLO */
+function startLocalGame() { startSoloGame(S.niveauIA || 'normal'); }
+(function () {
+  try { S.niveauIA = localStorage.getItem('sr_niveau_ia') || 'normal'; } catch (e) { S.niveauIA = 'normal'; }
+  const marque = () => document.querySelectorAll('.niveaux-ia button').forEach(b => b.classList.toggle('on', b.dataset.niveau === S.niveauIA));
+  marque();
+  document.querySelectorAll('.niveaux-ia button').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation(); S.niveauIA = b.dataset.niveau; marque(); startSoloGame(S.niveauIA);
+  }));
+  $('#style-solo').addEventListener('click', () => startSoloGame(S.niveauIA || 'normal'));
+})();
 $('#style-internet').addEventListener('click', startOnlineHost);
 $('#btn-style-back').addEventListener('click', () => { Sound.tap(); showScreen('scr-home'); });
 
@@ -8076,6 +8403,7 @@ GRIDS.place.board.addEventListener('pointermove', e => {
 GRIDS.place.board.addEventListener('pointerleave', hideGhost);
 /* Bouton toggle MA FLOTTE / RADAR — alterne entre les deux vues */
 $('#btn-toggle-view').addEventListener('click', () => {
+  if (S.solo && S.localTurn === 1) return;  /* ★ v3.14 : tour de l'ordinateur */
   Sound.tap();
   const newView = S.view === 'radar' ? 'mine' : 'radar';
   /* Si on bascule sur MA FLOTTE, désactive les modes drone/missile */
@@ -8087,9 +8415,9 @@ $('#btn-toggle-view').addEventListener('click', () => {
   }
   switchView(newView);
 });
-$('#btn-stealth').addEventListener('click', () => { Sound.tap(); toggleStealth(); });
-$('#btn-superdrone').addEventListener('click', () => { Sound.tap(); toggleSuperDrone(); });
-$('#btn-bigmissile').addEventListener('click', () => { Sound.tap(); toggleBigMissile(); });
+$('#btn-stealth').addEventListener('click', () => { if (S.solo && S.localTurn === 1) return; Sound.tap(); toggleStealth(); });
+$('#btn-superdrone').addEventListener('click', () => { if (S.solo && S.localTurn === 1) return; Sound.tap(); toggleSuperDrone(); });
+$('#btn-bigmissile').addEventListener('click', () => { if (S.solo && S.localTurn === 1) return; Sound.tap(); toggleBigMissile(); });
 
  $('#btn-random').addEventListener('click', () => {
   if (S.readySent) return;  /* ★ v2.70 : placement verrouillé */
@@ -8118,6 +8446,16 @@ $('#btn-bigmissile').addEventListener('click', () => { Sound.tap(); toggleBigMis
     /* ★ v2.98 : handoff local (passage de main ou ouverture du feu) — extrait
        en fonction pour pouvoir le retarder après l'animation des bonus. */
     const doHandoff = () => {
+      /* ★ v3.14 : SOLO — l'ordinateur place sa flotte, la bataille commence */
+      if (S.solo) {
+        iaPrepareFlotte();
+        const first = rnd(2);
+        P.player = 0;
+        toast(first === 0 ? 'À VOUS D\'OUVRIR LE FEU' : 'L\'ORDINATEUR OUVRE LE FEU', 'ok', 1800);
+        enterBattle(first);
+        iaSiSonTour();
+        return;
+      }
       if (P.player === 0) {
         handoff('PASSEZ L\'APPAREIL', 'AU JOUEUR 2 — PRÉPAREZ VOTRE FLOTTE<br>Ne regardez pas.', () => { P.player = 1; enterPlacement(); });
       } else {
