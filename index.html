@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- SUPER RAFALE · BUILD 3.17 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
+<!-- SUPER RAFALE · BUILD 3.18 · fichier autonome (+ sw.js optionnel : mode hors ligne sur serveur web) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1082,6 +1082,20 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
   filter:drop-shadow(0 0 8px rgba(255,120,60,.8))}
 .flamme-fx .fire{width:100%; height:100%}
 
+/* ★ v3.18 : « NAVIRE COULÉ » à côté du navire (animation façon victoire, en petit) */
+.coule-txt{position:absolute; z-index:14; pointer-events:none; white-space:nowrap; --tx:-50%;
+  font-family:"Bebas Neue",sans-serif; font-size:17px; letter-spacing:.08em; line-height:1;
+  color:var(--red); text-shadow:0 0 10px var(--red), 0 0 22px rgba(255,89,100,.6), 0 0 4px #fff;
+  opacity:0; transform:translate(var(--tx),-50%) scale(.05); animation:couleGrow 2.5s .45s ease-out forwards}
+.coule-txt.gauche{--tx:-100%; transform-origin:100% 50%}
+.coule-txt.droite{--tx:0%; transform-origin:0 50%}
+@keyframes couleGrow{
+  0%{opacity:0; transform:translate(var(--tx),-50%) scale(.05)}
+  10%{opacity:1; transform:translate(var(--tx),-50%) scale(.15)}
+  55%{opacity:1; transform:translate(var(--tx),-50%) scale(1)}
+  82%{opacity:1; transform:translate(var(--tx),-50%) scale(1.06)}
+  100%{opacity:0; transform:translate(var(--tx),-50%) scale(1.12)}}
+
 /* ---------- RÉTICULE TACTIQUE ---------- */
 .xh svg{width:118%; height:118%; overflow:visible; animation:none}
 .xh .coins{transform-origin:20px 20px; animation:xhTourne 2.4s linear infinite}
@@ -1240,7 +1254,7 @@ button.bonus-flash{animation:bonusFlash .5s ease-in-out 3 !important}
       <circle cx="20" cy="18" r="1.1" fill="#6cf5b8"/>
     </svg>
     <div class="brand">Dassault . 5gen</div>
-    <p class="version" id="upd-version">v3.17</p>
+    <p class="version" id="upd-version">v3.18</p>
     <div id="hstat"><span class="dot"></span><span id="hstat-t">HORS LIGNE</span></div>
     <button class="hbtn on" id="btn-fullscreen" aria-label="Plein écran">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1818,7 +1832,7 @@ const store = {
    La version du code reste affichée en rose-rouge dans le bandeau
    supérieur, sans vérification ni bouton. GAME_VERSION est la source
    unique de l'affichage. */
-const GAME_VERSION = '3.17';
+const GAME_VERSION = '3.18';
 /* le badge affiche toujours la version du code (une seule source : GAME_VERSION) */
 (() => {
   const el = document.getElementById('upd-version');
@@ -3177,6 +3191,34 @@ function flammeFx(fx, px, py) {
   setTimeout(() => f.remove(), 1550);
 }
 
+/* ★ v3.18 : « PORTE-AVIONS COULÉ » — texte qui grandit (comme la victoire,
+   en petit) posé À CÔTÉ du navire coulé, puis s'efface. */
+function couleFx(g, cells, nom) {
+  if (!g || !g.fx || !cells || !cells.length) return;
+  const xs = cells.map(c => c.x), ys = cells.map(c => c.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const vertical = (y1 - y0) > (x1 - x0);
+  let px, py, cote = 'centre';
+  if (vertical) {
+    /* navire vertical : texte du côté le plus dégagé, collé au navire sans le chevaucher */
+    py = (y0 + y1 + 1) * 5;
+    const placeG = x0 * 10, placeD = 100 - (x1 + 1) * 10;
+    if (placeD >= placeG) { cote = 'droite'; px = (x1 + 1) * 10 + 1.5; }
+    else { cote = 'gauche'; px = x0 * 10 - 1.5; }
+  } else {
+    /* navire horizontal : texte centré au-dessus (ou en dessous s'il touche le bord) */
+    px = Math.max(18, Math.min(82, (x0 + x1 + 1) * 5));
+    py = y0 >= 1 ? y0 * 10 - 4 : (y1 + 1) * 10 + 4;
+  }
+  py = Math.max(5, Math.min(95, py));
+  const t = document.createElement('div');
+  t.className = 'coule-txt ' + cote;
+  t.style.left = px + '%'; t.style.top = py + '%';
+  t.textContent = nom + ' COULÉ';
+  g.fx.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
 /* ---------- Réticule ---------- */
 function svgReticule() {
   return '<svg viewBox="0 0 40 40" fill="none" stroke="#ffb454" stroke-linecap="round">' +
@@ -3439,7 +3481,7 @@ function apresEffets(g, minMs, cb) {
   const t0 = performance.now();
   const fini = () => {
     const ecoule = performance.now() - t0;
-    const actifs = g && g.fx && g.fx.querySelector('.xp, .gerbe, .bfx, .flamme-fx');
+    const actifs = g && g.fx && g.fx.querySelector('.xp, .gerbe, .bfx, .flamme-fx, .coule-txt');
     if (actifs && ecoule < 6000) { setTimeout(fini, 100); return; }
     setTimeout(cb, Math.max(500, minMs - ecoule));
   };
@@ -5276,6 +5318,7 @@ function resolveBigMissileImpact(cx, cy) {
     const sh = foeBoard.ships[si];
     const c0 = (sh.cells && sh.cells[0]) || { x: cx, y: cy };
     setTimeout(() => ptsFx(GRIDS.radar, c0.x, c0.y, '+' + sinkPtsOf(si, sh.coups)), 650 + i * 900);
+    setTimeout(() => couleFx(GRIDS.radar, sh.cells, FLEET_DEF[si].name), 200 + i * 900);  /* ★ v3.18 */
   });
 
   /* ★ v2.80 : bonus cachés trouvés dans la zone — récompense au tireur
@@ -5459,6 +5502,7 @@ function resolveAfterMissile(x, y) {
     setTimeout(() => Sound.sunk(), 300);
     logMsg(`${playerTag(S.localTurn + 1)} — ${FLEET_DEF[r.ship].name} ennemi <b class="k-bad">COULÉ</b>`);
     ptsFx(GRIDS.radar, x, y, '+' + sinkPtsOf(r.ship, S.boards[foe].ships[r.ship].coups));  /* ★ v2.95 : points du coulage */
+    couleFx(GRIDS.radar, S.boards[foe].ships[r.ship].cells, FLEET_DEF[r.ship].name);  /* ★ v3.18 */
     /* Récompense IMMÉDIATE : +1 drone furtif + flash bouton (le handoff
        arrive à T=2700ms, le flash de 1.5s a donc le temps d'être vu). */
     awardStealthDrone(currentPlayerIdx());
@@ -6722,6 +6766,7 @@ function onReport(r) {
       if (r.sunkShipsList) r.sunkShipsList.forEach((s, i) => {
         const c0 = (s.cells && s.cells[0]) || { x: r.x, y: r.y };
         setTimeout(() => ptsFx(GRIDS.radar, c0.x, c0.y, '+' + sinkPtsOf(s.idx, s.coups)), 350 + i * 1000);
+        setTimeout(() => couleFx(GRIDS.radar, s.cells, FLEET_DEF[s.idx].name), 100 + i * 1000);  /* ★ v3.18 */
       });
       /* ★ v2.96 : plus de drone au coulage (awardStealthDrone est vide). La
          cascade reste pour checkShipSunkBonus → missile tous les 4 coulés. */
@@ -6783,6 +6828,7 @@ function onReport(r) {
     setTimeout(() => Sound.sunk(), 300);
     logMsg(`<b class="k-ok">TIR</b> — TOUCHÉ · ${FLEET_DEF[r.ship].name} ennemi <b class="k-bad">COULÉ</b>`);
     ptsFx(GRIDS.radar, r.x, r.y, '+' + sinkPtsOf(r.ship, r.coups));  /* ★ v2.95 : points du coulage */
+    couleFx(GRIDS.radar, r.cells || (S.radarB.ships[r.ship] && S.radarB.ships[r.ship].cells), FLEET_DEF[r.ship].name);  /* ★ v3.18 */
     /* Récompense IMMÉDIATE : +1 drone furtif + flash bouton */
     awardStealthDrone(currentPlayerIdx());
     checkShipSunkBonus();
@@ -6996,6 +7042,7 @@ function onFire(m) {
       GRIDS.mine.fx.appendChild(boom);
       stratusFx(GRIDS.mine.fx, GRIDS.mine.ships, px, py);  /* ★ v3.08 : ma flotte tangue */
       hitCells.filter(c => c.hit).forEach((c, i) => setTimeout(() => flammeFx(GRIDS.mine.fx, c.x * 10 + 5, c.y * 10 + 5), 250 + i * 80));  /* ★ v3.13 */
+      sunkList.forEach((s, i) => setTimeout(() => couleFx(GRIDS.mine, s.cells, FLEET_DEF[s.idx].name), 200 + i * 900));  /* ★ v3.18 */
       [GRIDS.mine.board, GRIDS.mine.wrap].forEach(el => {
         if (!el) return;
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -7137,6 +7184,7 @@ function onFire(m) {
     else { gerbeFx(g.fx, m.x * 10 + 5, m.y * 10 + 5); Sound.miss(); vib(20); }  /* ★ v3.08 */
     paintBattle();
     logMsg(`<b class="k-bad">TIR ENNEMI</b> — ${r.hit ? (r.sunk ? 'VOTRE ' + FLEET_DEF[r.ship].name + ' COULÉ' : 'TOUCHÉ') : 'À L\'EAU'}`);
+    if (r.hit && r.sunk && S.board.ships[r.ship]) couleFx(GRIDS.mine, S.board.ships[r.ship].cells, FLEET_DEF[r.ship].name);  /* ★ v3.18 */
     if (r.sunk) checkCarrierSunkLockout(r.ship, 0);
     /* (v2.54 : rapport déjà envoyé immédiatement à la réception du fire) */
     if (r.over) { setTimeout(() => { if (S.battle) endGame(false, 'sink'); }, 1300); return; }
